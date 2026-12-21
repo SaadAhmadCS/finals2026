@@ -25,3 +25,11 @@ Useful lab answers from the lab instructor (20 Dec): a decoder generates all min
 | Computer Architecture - Raw Lecture/Class Notes (Week 1 to 8).pdf (38 MB) | Classmate Drive → Introduction to Computer Architect |
 | Hamacher et al., Computer Organization and Embedded Systems 6e (PDF) | Classmate Drive → Introduction to Computer Architect |
 | Lab folders lab-1…Lab-17, Lab Assignments 1–4 and 6, Project | Classmate Drive → Introduction to Computer Architect → Lab |
+
+## Class WhatsApp log (CA (Lab) BCS 6A and CA ( THEORY), 4–21 Dec 2026)
+
+- 11 Dec (lab instructor): "We will have Final Lab evaluation on 22 Dec."
+- 11 Dec: Lab11 ALU and Execution Unit, Lab12 Single Cycle Datapath, Lab13 Control Unit and Processor, mipinst.pdf shared. 4 Dec: Lab09 Memory Systems, Lab10 More about Memory ("You need to come to lab and do this").
+- 19–20 Dec: Q&A with the lab instructor on WE, posedge, `reg` in ROM, the 8-bit range, decoders and the ALU-input multiplexer (summarized above).
+- 20 Dec: classmates confirmed the CA project is the single-cycle processor from the Lab 13 manual, written in Verilog (no hardware).
+- CA theory group: only a 16 Dec note about seminar attendance synced.

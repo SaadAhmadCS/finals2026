@@ -17,3 +17,11 @@ Full prep: [lab final prep](../advanced-database/lab-final-prep.md) and [theory 
 | Lecture 1–13_ADB (senior set) | Classmate Drive → Advance Database Systems → Lectures |
 | Lab-1 … Lab-10 (dated folders), Lab Mids | Classmate Drive → Advance Database Systems → Lab |
 | Assignments, Project | Classmate Drive → Advance Database Systems |
+
+## Class WhatsApp log ("Advance Database", 1–21 Dec 2026)
+
+- 21 Dec (teacher, forwarded): "Before Mids 1 lab of Procedures is included" in the lab final.
+- Project viva: groups 8 and 16 on Mon 21 Dec 10:30–11; all other groups on Tue 22 Dec in the lab, after the lab final. Bring laptops.
+- 21 Dec: Assignment 4 (group assignment) uploaded on the portal.
+- 9 Dec (teacher, forwarded): the project and presentation must include frequently accessed queries, indexes, database design, the schema subset pattern and collections; presentation slides: introduction, class diagram, functionalities, contributions.
+- 1 Dec: class quiz on lecture slides 7 and 8. Assignment 3: upload on the portal and hand in a printed copy.

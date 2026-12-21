@@ -29,3 +29,12 @@
 | Problem sheets PP01–PP07 | PP01, PP02 in Drive → Practice Sets; PP03–PP07 in the WhatsApp group |
 | Assignments 1–3 | Classmate Drive → Linear Algebra → Assignments |
 | Additional Reading Material, Quiz Template | Classmate Drive → Linear Algebra |
+
+## Class WhatsApp log ("MTH-231 Linear Algebra FA26", late Nov – 21 Dec 2026)
+
+- PP03: had to be done on registers, scanned and sent through the CRs. PP04: must be done on the register before Monday's lecture; registers checked, "no register no entry".
+- 11 Dec: PP05, due before Monday's class, plus a quiz on Monday on linear combinations, spanning sets, linear independence and dependence, and basis. Bring quiz template pages.
+- 13–15 Dec: T-20 Linear Transformations, T-23 Eigenvalues and Eigenvectors, T-24 Cayley-Hamilton Theorem shared; a YouTube video on eigenvalues recommended; PP06 shared.
+- 15 and 17 Dec: arranged lecture Thursday 10–1 (Section A room 406, B room 407), attendance mandatory.
+- 17 Dec: solve problem sheets 6 and 7 with detailed solutions on the register and send scans via the CR (extended to Sat 19 Dec noon). "Avoid mere copy and paste from any AI source." Quiz on Monday 21 Dec: linear transformations, eigenvalues and eigenvectors.
+- PP07 shared on 16 Dec.

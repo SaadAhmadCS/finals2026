@@ -31,3 +31,8 @@ From "THEORY OF AUTOMATA TERMINAL SPRING 2026.pdf" (8 Jun 2026, Waheed Ahmad Kha
 | Cohen 2e textbook (PDF) | Classmate Drive → Theory of Automata |
 | Theory of Automata Notes.docx + diagrams | Classmate Drive → Theory of Automata → Notes |
 | Assignments 1–3 | Classmate Drive → Theory of Automata → Assignments |
+
+## Class WhatsApp log ("Automata Theory Sec A FA26", 26 Nov – 21 Dec 2026)
+
+- 8 Dec: full exercise on the Kleene star topic as an assignment, submit Friday.
+- 17 Dec: attendance updated on the portal. 18 Dec: double attendance class; bring the Automata assignment to class.

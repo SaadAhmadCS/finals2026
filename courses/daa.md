@@ -49,3 +49,16 @@ The portal course outline and CDF (Course Description File) give the official li
 | Quiz 01/02 for BCS-5B, 5C, 6A | Classmate Drive → DAA → Quizzes |
 | Assignment 1 - Class.pdf, Assignments folder | Classmate Drive → DAA |
 | QUIZ-4-5D-Fall26.pdf | WhatsApp → "Design and Analysis of Algorithms" group |
+
+## Class WhatsApp log (26 Nov – 21 Dec 2026)
+
+Official section group: "Design and Analysis of Algorithms" inside the "CUI WAH (CS-5D)" community, where the CR forwards the teacher's messages. Post-mid lectures as taught this term (shared there as PDFs):
+- Lecture 24: Warshall and Floyd algorithms (+ Homework 8)
+- Lecture 25: Edit distance DP (+ Homework 9). Home tasks 8 and 9 were due 10 Dec and are graded as Assignment 4.
+- Lecture 26 / 26-B / 26-C: Maximum flow problem and complexity, complete with examples, a 7-node worked example (+ Max Flow Homework, Assignment 4 part 3; the teacher said to "do with three methods as mentioned in assignment")
+- Greedy scheduling and union-find lecture; Kruskal's MST and union-find trace example
+- Lecture 29: Complexity classes and computability
+- Quizzes: Quiz 1 (5D Fall26), Quiz 2 (5C, older), Quiz 3 (5D Fall26, with a retake on 4 Dec), Quiz 4 (5D Fall26, held Thursday 17 Dec)
+- Home Task 7 (handwritten) was due 3 Dec.
+Classmate group "DAA": HomeTasks-6 LCS and Knapsack + CSC301_HomeTask6_Solutions, DAA_Assignment3_Handwritten.
+No final date or paper pattern has been posted yet.

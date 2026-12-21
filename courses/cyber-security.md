@@ -37,3 +37,12 @@ Lab: Lab tasks 1–13 (12: network security, 13: social engineering), Lab Assign
 | Quiz-1, Quiz-2 (groups A and B) | Classmate Drive → Quiz |
 | NSCT_Cybersecurity_100_MCQs (PDF) | Classmate Drive + WhatsApp Cyber group |
 | Lab tasks 12, 13; Lab-1…Lab-9, Lab Mids, Lab Assignments 1–3 | Classmate Drive → Lab; Lab Assignment-4 + starter files in WhatsApp |
+
+## Class WhatsApp log ("Cyber Security", 26 Nov – 21 Dec 2026)
+
+- 26–27 Nov: online lab on Teams; semester proposal deadline extended to Monday.
+- 1 Dec: marks of quiz 3, assignment 3 and lab assignment 3 uploaded.
+- 2 Dec: NSCT cybersecurity MCQ PDF shared; "These are mcq used during viva of project. 10 mcq per student, 10 marks."
+- 7 Dec: Quiz 4 in the next class. 12 Dec: Lab Assignment-4 and starter files. 13 Dec: quiz the next day.
+- 18 Dec: submit the research paper in Word on the portal for Turnitin. Lectures 18–24 PDFs shared 13–18 Dec; lectures 25–26, Cyber Law & Ethics Pakistan, and Standards/Certifications/Laws on 21 Dec.
+- 21 Dec: attendance is (theory + lab) / 2 against 80%; anyone still short writes an application listing absent dates and current percentage.

@@ -43,3 +43,10 @@ Your registration number SP24-BCS-052 is even: in that paper even numbers comput
 | Lab-1…Lab-12, Mids Lab, Lab Assignments 1 and 3 | Classmate Drive → Lab |
 | MLF_Lab13.pdf, MLF-A4-Lab.pdf, datasets (house price, social network, YouTube spam) | WhatsApp → Machine Learning Lab BCS 6A |
 | RL / Q-learning lecture videos | Links forwarded in BCS 6-A Official |
+
+## Class WhatsApp log (ML theory and lab groups, late Nov – 21 Dec 2026)
+
+- 21 Dec (Dr. Sheraz Anjum): Quiz 04 in the next lecture on today's Reinforcement Learning topics; no retake or makeup.
+- RL / Q-learning recorded lectures (17 Dec, part 2) forwarded in BCS 6-A Official.
+- Lab (Sania Umer): Lab Assignment 4 on GCR (11 Dec, YouTube spam dataset); project documentation counts as theory Assignment 4 (14 Dec); project presentation must cover introduction, problem statement and the work done; random group presentations and viva from 16 Dec, absentees not allowed to present at the next lab.
+- 14 Dec: ML project reports to be printed and handed to the CR.
