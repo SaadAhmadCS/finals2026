@@ -22,6 +22,15 @@ From the classmate's DAA lecture set (Lectures 01–23, 5th semester) and the po
 
 The portal course outline and CDF (Course Description File) give the official list; read them to see which topics come after the midterm.
 
+## Official syllabus (CSC301 syllabus v4.0, in the classmate Drive)
+
+- **Marks:** quizzes 15, assignments 10, midterm 25, **final 50**. Passing is 50%.
+- **Attendance policy:** "students falling short of required percentage of attendance [80%] ... is not allowed to appear in the terminal examination." Your portal attendance for DAA is 55%, so talk to the teacher or CR about this before the final.
+- **Books:** Levitin, *Introduction to the Design and Analysis of Algorithms* (textbook); CLRS (reference).
+- **Before the midterm (units 1–6):** algorithm basics and STAIR steps; pre/post-conditions, partial and total correctness; loop invariants; correctness of recursive algorithms by induction; asymptotic notations; RAM model, best/worst/average case; complexity classes and time-space trade-offs; recurrences (substitution, recursion tree, master theorem); merge sort, quick sort, randomized quicksort, heap sort; lower bound for comparison sorting, counting sort, radix sort; brute force (pattern matching, inversions, closest pair, convex hull).
+- **After the midterm (units 7–10):** dynamic programming (DP vs divide and conquer, matrix chain multiplication, optimal BST, 0/1 knapsack, LCS, edit distance); greedy (Huffman coding, activity scheduling, disjoint sets / union-find); graphs (representations, DFS-based topological sort, strongly connected components, Warshall, Floyd all-pairs shortest paths, maximum flow and its complexity); complexity classes, computability, NP-complete problems.
+- **CLOs tested in the final:** design algorithms, prove correctness (loop invariant, induction), analyze best/average/worst case.
+
 ## What the teacher has said
 
 - Nothing about the final paper's pattern was readable in WhatsApp (only the latest messages synced).

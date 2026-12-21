@@ -17,6 +17,10 @@
 8. Context-free grammars: derivation trees; union, concatenation, star
 9. Pushdown automata (PDA)
 
+## Past paper pattern (Terminal, Spring 2026, same teacher)
+
+From "THEORY OF AUTOMATA TERMINAL SPRING 2026.pdf" (8 Jun 2026, Waheed Ahmad Khan): 3 hours, 50 marks, three questions mapped to CLO-2, CLO-3 and CLO-4. Q1 had short construction tasks, for example: find the star (*) of a given FA and describe its language (5); convert a TG to a regular expression (5); build DFAs for a given RE and for "strings that don't end in aaa or bbb" (2.5 each). The rest of the paper (pages 2+) wasn't in the extracted text.
+
 ## Materials
 
 | Material | Where |

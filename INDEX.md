@@ -19,7 +19,7 @@ Known exam and evaluation dates, in order:
 | Thu 31 Dec, 1:56 PM | Cyber Security research paper due (Word file on portal, Turnitin) | Portal + Cyber group |
 | TBA | Theory finals for all 7 courses | — |
 
-Attendance rule repeated by the CR: 80% minimum. For Cyber, theory and lab are averaged ((theory + lab) / 2 ≥ 80%); anyone still short must submit an application listing absent dates.
+**Attendance rule (CUI course policy, in the syllabi): a student below 80% in lectures or lab is not allowed to sit the terminal exam.** Portal figures below 80%: DAA 55%, ML 79%, Cyber lab 75%. The CR asked students with attendance issues to message him with a screenshot of their penalty, which suggests there is a penalty or application route; worth confirming for DAA. For Cyber, theory and lab are averaged ((theory + lab) / 2 ≥ 80%); anyone still short must submit an application listing absent dates.
 
 ## Courses
 
