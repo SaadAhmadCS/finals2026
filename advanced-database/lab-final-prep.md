@@ -12,7 +12,9 @@ Lab final: **Tuesday 22 December 2026**. This file covers every lab that was tau
 | 4 | Oracle APEX SQL Workshop: CREATE/INSERT/CRUD, concatenation, arithmetic, DESC, DISTINCT, q-quote, IN, BETWEEN | Oracle APEX |
 | 5 | Functions: scalar functions, table functions (object type + collection type + `TABLE()`), SQL Server/MySQL versions | Oracle APEX (+ SQL Server) |
 | 7/8 | Stored procedures, exception handling, triggers (`:OLD`/`:NEW`, audit tables, compound trigger) | Oracle APEX |
+| 9 / 13 | Relational → document model transformation, forward/reverse engineering, JSON Schema validation | Hackolade + MongoDB |
 | 10 | SQL → NoSQL transformation, embedding vs referencing, indexes, `.explain()` | mongosh |
+| 11 | Query optimization (COLLSCAN/IXSCAN/FETCH/SORT), index field order, bucket and subset patterns | mongosh |
 
 ### Announcements in the class "BCS 6 A › Advance Database" WhatsApp group (read 21 Dec 2026)
 - **21 Dec, 5:33 PM (forwarded by the class admin):** "Before Mids 1 lab of Procedures is included." So the lab final covers the **labs after the mids plus the Stored Procedures lab (Lab 7)** from before the mids. Labs 1–5 (basic MongoDB queries, aggregation, APEX basics, functions) are not listed as separate topics, but post-mid tasks still use their syntax.
@@ -23,7 +25,7 @@ Lab final: **Tuesday 22 December 2026**. This file covers every lab that was tau
 
 **Priority for tonight, from that announcement:**
 1. **Section 9.2 — stored procedures + exception handling** (Lab 7). Write all four Task Set 1 procedures from memory; the triggers in 9.3 come from the same lab, so revise them too.
-2. **Section 7 — SQL→NoSQL modelling, embedding vs referencing, indexes and `explain()`** (Lab 10, after the mids). Practise one full case study (banking, e-commerce or healthcare) end to end.
+2. **Sections 7 and 7a — the post-mid labs:** Lab 9/13 (relational → document model in Hackolade, JSON Schema validation), Lab 10 (SQL→NoSQL, indexes, `explain()`) and Lab 11 (index field order, bucket and subset patterns). Practise one full case study end to end, and know the Hackolade steps.
 3. Sections 2–4 (find, update, aggregation), because post-mid tasks are written with them.
 4. Your project viva is right after the lab. On 9 Dec the teacher (forwarded in the group) listed what the project and presentation must show: **database design and collections, the schema subset pattern, frequently accessed queries, and the indexes for them**; slides: introduction, class diagram, functionalities, each member's contribution. Be ready to explain why each index serves which query (ESR rule) and show before/after `explain("executionStats")` numbers (docs examined, time).
 
@@ -415,6 +417,148 @@ db.readings.find({ patient_id: 12 }).sort({ timestamp: -1 }).limit(1)
 db.readings.find({ $or: [ { heart_rate: { $gt: 120 } }, { heart_rate: { $lt: 50 } }, { bp_sys: { $gt: 140 } } ] })
 ```
 Why the order matters: `{patient_id, timestamp}` first narrows to one patient (equality) and the entries are already sorted by time, so "latest" needs no in-memory sort. `{timestamp, patient_id}` would not.
+
+## 7a. Post-mid labs from the portal: Lab 9 / Lab 13 (Hackolade) and Lab 11 (optimization + patterns)
+
+These three manuals were uploaded to the portal's Learning Resources on 21 Dec. The portal's "Lab 13" PDF is titled "Lab 9 Solution Manual": it solves Lab 9 and adds four new tasks. **Together with Lab 10 and the Procedures lab, this is the lab-final syllabus.**
+
+### Lab 9 / 13 — Relational → document model in Hackolade
+**Tool:** Hackolade Studio (studio.hackolade.com). You build an SQL model, a MongoDB model, map one to the other, then forward-engineer (model → JSON Schema / MongoDB script) and reverse-engineer (JSON file → model).
+
+**Hackolade steps to know by heart**
+1. *File → New Model* → target **MySQL/PostgreSQL** (SQL model) or **MongoDB** (NoSQL model); name it (e.g. `Ecommerce_SQL`, `Ecommerce_NoSQL`).
+2. Add entities/collections and attributes; set data types; tick **Required**; set **PK**; draw **relationships** (choose cardinality one-to-many) for FKs.
+3. In a MongoDB collection, add a field of type **object** (nested document) or **array** (then add an object inside the array for "array of objects").
+4. View the **JSON Schema / JSON preview (Sample)** tab in the Properties pane; arrange the canvas and expand nested objects for screenshots.
+5. **Forward-Engineering → JSON Schema** or **MongoDB script** → save e.g. `orders_schema.json`; **Tools → Documentation** → PDF/HTML.
+6. **Reverse-Engineering → JSON file** (or from a live MongoDB) → Hackolade infers collections, nested objects and arrays; then fix types (date strings → date, numbers → int32), tick required, add descriptions.
+
+**Transformation rules (memorise):** Row → Document · Table → Collection · JOIN → embedding or referencing · FK → nested object, array of objects, or array of ids · 1:1 → nested object · 1:N → embedded array (small, read together) or reference (large/independent) · M:N → embedded array or array of ids. *Embed what is read together and grows bounded; reference what is large, shared or changes independently.*
+
+**Scenario 1 (e-commerce) — model answer**
+SQL: Customers(customer_id PK, name, email, phone), Addresses(address_id PK, customer_id FK, city, zip, country), Categories(category_id PK, category_name), Products(product_id PK, name, price, category_id FK), Orders(order_id PK, customer_id FK, order_date), OrderItems(order_item_id PK, order_id FK, product_id FK, quantity). Relationships (all 1:M): Customers→Orders, Customers→Addresses, Orders→OrderItems, Products→OrderItems, Categories→Products. OrderItems makes Orders–Products many-to-many.
+
+NoSQL `Orders` document:
+```json
+{
+  "order_id": 1001,
+  "order_date": { "$date": "2026-12-20T10:00:00Z" },
+  "customer": { "customer_id": 10, "name": "Ali", "email": "ali@example.com", "phone": "0300-0000000" },
+  "address":  { "city": "Wah Cantt", "zip": "47040", "country": "Pakistan" },
+  "items": [
+    { "product_id": 101, "name": "Laptop", "price": 150000, "quantity": 1, "category_name": "Electronics" },
+    { "product_id": 205, "name": "Mouse",  "price": 1500,   "quantity": 2, "category_name": "Accessories" }
+  ]
+}
+```
+Mapping table (Q3): Orders → `Orders` collection · Customers → `customer` nested object (FK replaced by embedded object) · Addresses → `address` nested object (snapshot of the shipping address even if the customer moves later) · OrderItems → `items` array (order_id FK disappears) · Products → name, price copied into each item (price at time of order) · Categories → `category_name` copied into each item.
+Comparison (Q4): SQL = 6 tables, 5 relationships, reading one order needs 4 joins, normalised (data stored once). NoSQL = 1 collection, one document read, denormalised (customer/product values copied, more storage, updates to a product name don't change old orders).
+Forward engineering (Q5) produces a validator like:
+```js
+db.createCollection("Orders", { validator: { $jsonSchema: {
+  bsonType: "object",
+  required: ["order_id", "order_date", "customer", "items"],
+  properties: {
+    _id:        { bsonType: "objectId" },
+    order_id:   { bsonType: "int" },
+    order_date: { bsonType: "date" },
+    customer:   { bsonType: "object", required: ["customer_id", "name"],
+                  properties: { customer_id: { bsonType: "int" }, name: { bsonType: "string" }, email: { bsonType: "string" } } },
+    address:    { bsonType: "object", properties: { city: { bsonType: "string" }, zip: { bsonType: "string" }, country: { bsonType: "string" } } },
+    items:      { bsonType: "array", minItems: 1,
+                  items: { bsonType: "object", required: ["product_id", "quantity"],
+                           properties: { product_id: { bsonType: "int" }, name: { bsonType: "string" },
+                                         price: { bsonType: ["double", "int", "decimal"], minimum: 0 },
+                                         quantity: { bsonType: "int", minimum: 1 }, category_name: { bsonType: "string" } } } }
+  } } },
+  validationLevel: "strict", validationAction: "error" })
+```
+Reverse engineering (Q6): an `orders_sample.json` with one order → Hackolade creates collection `orders_sample` (rename to `Orders`), detects `customer` and `address` as objects and `items` as an array of objects; `order_date` comes in as **string** and must be changed to **date**.
+
+**Scenario 2 (hospital) — design decisions to justify**
+| Task | Decision | Why |
+|---|---|---|
+| 1 Patients + appointments | `appointments` array inside `patients` (appointment_id, date, status enum booked/completed/cancelled, reason, doctor{doctor_id,name}, department{department_id,name}) | read together with the patient; *trade-off:* grows with history — a big hospital would make `appointments` its own collection |
+| 2 Doctor schedules | `schedule: [{ day, start_time, end_time }]` array of objects in `doctors` | several working days, each with its own times; small and bounded |
+| 3 Prescriptions | separate `prescriptions` collection (patient_id, appointment_id, doctor_id refs) with `medicines: [{ medicine_name, dosage, quantity ≥ 1, days }]` embedded | prescriptions keep growing; medicines always read with their prescription |
+| 4 Lab reports | separate `lab_reports` collection (report_id, patient_id, test_type, test_date, ordered_by, results array with reference_range object) | large, many per patient, accessed independently |
+| 5 Billing | `bills` collection referencing patient; `charges` array and `payments` array nested in each bill; status enum unpaid/partial/paid | payments belong to one bill; bills are unbounded per patient |
+| 6 Departments/doctors | `doctors` separate collection; `departments.doctor_ids: [...]` (or small `{doctor_id, name}` summaries) | doctors are shared and updated independently |
+| 7 Reverse engineering | import `hospital_export.json` → nested objects/arrays detected; fix date strings, int32 ids, required fields | single sample can't show optional fields/variants |
+| 8 Schema generation | forward-engineer `prescriptions` validator (below) and test valid/invalid documents | |
+```js
+db.createCollection("prescriptions", { validator: { $jsonSchema: {
+  bsonType: "object", required: ["prescription_id", "patient_id", "medicines"],
+  properties: {
+    prescription_id: { bsonType: "int" }, patient_id: { bsonType: "int" }, issued_on: { bsonType: "date" },
+    medicines: { bsonType: "array", items: { bsonType: "object", required: ["medicine_name", "quantity"],
+      properties: { medicine_name: { bsonType: "string" }, dosage: { bsonType: "string" }, quantity: { bsonType: "int", minimum: 1 } } } }
+  } } }, validationLevel: "strict", validationAction: "error" })
+```
+
+**Lab 13 new tasks — model answers**
+1. *University transformation.* SQL: Students(student_id PK, name, email), Departments(dept_id PK, dept_name), Courses(course_id PK, title, credit_hours, dept_id FK), Enrollments(enrollment_id PK, student_id FK, course_id FK, semester, grade), Addresses(address_id PK, student_id FK, city, zip). NoSQL `Students`:
+   ```json
+   { "student_id": 52, "name": "Saad", "email": "saad@example.com",
+     "address": { "city": "Wah Cantt", "zip": "47040" },
+     "enrollments": [ { "course_id": 316, "title": "Advanced Database Systems", "credit_hours": 3, "semester": "FA26", "grade": "A" } ] }
+   ```
+   Mapping: Students → collection · Addresses → `address` object · Enrollments → `enrollments` array (student_id FK disappears) · Courses → title, credit_hours copied into each enrollment · Departments → either `dept_name` copied into each enrollment or a separate `departments` collection referenced by `dept_id`.
+2. *Embed or reference (Courses ↔ Instructors, many-to-many).*
+   Embedded: `{ course_id: 316, title: "ADB", instructors: [ { instructor_id: 7, name: "Dr. Samra" }, { instructor_id: 9, name: "Mr. X" } ] }` — one read shows a course with its instructors; instructor data duplicated in every course and must be updated everywhere.
+   Referenced: `{ course_id: 316, title: "ADB", instructor_ids: [7, 9] }` + `instructors: { _id: 7, name: "Dr. Samra", email: ... }` — no duplication, instructor updated once; needs a second query or `$lookup`. Choose referencing when instructor details are large or change often, embedding (small summary) when the course page must load in one read.
+3. *Reverse engineering a library member (≥3 nesting levels):*
+   ```json
+   { "member_id": 1, "name": "Ayesha",
+     "membership": { "type": "Student", "valid_until": "2027-06-30" },
+     "borrowed_books": [ { "isbn": "978-0073523323", "title": "Database System Concepts", "borrowed_on": "2026-12-01", "due_on": "2026-12-15" } ],
+     "fines": [ { "fine_id": 11, "amount": 200, "reason": "late return",
+                  "payments": [ { "paid_on": "2026-12-18", "amount": 100, "method": "cash" } ] } ] }
+   ```
+   Detected: `membership` object; `borrowed_books` array of objects; `fines` array of objects; `fines.payments` array of objects (level 3). Fix: dates detected as **strings** → change to date; ids/amounts to int32/double; mark member_id, name required. **Limitation of one sample:** Hackolade infers only what that document shows — optional fields that are missing, alternative types, enum values and array variety are invisible, so the model may be incomplete or wrong (use several samples or a live collection).
+4. *Schema validation with constraints + 5 test documents.* Constraints: required `student_id`, `name`; enum `enrollments.semester` ∈ ["FA26","SP27"]; `enrollments.credit_hours` minimum 1, maximum 4.
+   ```js
+   db.createCollection("Students", { validator: { $jsonSchema: {
+     bsonType: "object", required: ["student_id", "name"],
+     properties: {
+       student_id: { bsonType: "int" }, name: { bsonType: "string" },
+       enrollments: { bsonType: "array", items: { bsonType: "object", required: ["course_id", "semester"],
+         properties: { course_id: { bsonType: "int" }, semester: { enum: ["FA26", "SP27"] },
+                       credit_hours: { bsonType: "int", minimum: 1, maximum: 4 } } } } } } },
+     validationAction: "error" })
+   ```
+   | # | Document | Result | Reason |
+   |---|---|---|---|
+   | 1 | `{ student_id: 1, name: "Ali" }` | accepted | required fields present |
+   | 2 | `{ student_id: 2, name: "Sara", enrollments: [ { course_id: 316, semester: "FA26", credit_hours: 3 } ] }` | accepted | all constraints met |
+   | 3 | `{ student_id: 3, name: "Usman", enrollments: [] }` | accepted | empty array has no items to check |
+   | 4 | `{ name: "Hamza" }` | **rejected** | `student_id` is required |
+   | 5 | `{ student_id: 5, name: "Zara", enrollments: [ { course_id: 316, semester: "Winter", credit_hours: 6 } ] }` | **rejected** | semester not in enum; credit_hours > 4 |
+   Insert error to quote: `MongoServerError: Document failed validation`. (In mongosh whole numbers are stored as int32, so `bsonType: "int"` accepts `1`; in the old `mongo` shell numbers are doubles — use `NumberInt(1)` there, or `bsonType: "number"` in the schema.)
+
+### Lab 11 — Query optimization, access paths, bucket & subset patterns
+Key facts: the optimizer chooses a plan from indexes, predicates, sort and statistics. Stages: **COLLSCAN** (no usable index), **IXSCAN** (walks the index), **FETCH** (loads documents after the index — absent in a covered query), **SORT** (in-memory sort — avoid by indexing the sort field after the equality fields). `explain("executionStats")` → winningPlan, rejectedPlans, executionTimeMillis, totalDocsExamined, totalKeysExamined.
+**Index field order rule (ESR): Equality fields → Sort field → Range fields.** Put a range field before the sort field and MongoDB can't use the index order → in-memory SORT.
+
+Worked answers in the manual: `find({department:"CS", city:"Lahore"}).sort({cgpa:-1})` → `createIndex({department:1, city:1, cgpa:-1})`; covered query `find({department:"CS"},{studentId:1, name:1, _id:0})` → `createIndex({department:1, studentId:1, name:1})`; `find({stock:{$lt:10}})` → `createIndex({stock:1})`; `find({disease:"Diabetes", city:"Islamabad"}).sort({admissionDate:-1})` → `createIndex({disease:1, city:1, admissionDate:-1})`; banking buckets `{accountId:"A101", month:"2026-05", transactions:[...]}` + `createIndex({accountId:1, month:1})`; course subset: main `{courseId, title, instructor}`, details `{courseId, reviews, videos, notes}`.
+
+**Lab 11 tasks — model answers**
+1. *Ride-hailing, Lahore trips in a date range sorted by fare.*
+   ```js
+   db.trips.createIndex({ city: 1, fare: -1, tripDate: 1 })      // E (city) → S (fare) → R (tripDate)
+   db.trips.find({ city: "Lahore", tripDate: { $gte: ISODate("2026-05-01"), $lte: ISODate("2026-05-31") } })
+           .sort({ fare: -1 }).explain("executionStats")
+   ```
+   Plan: IXSCAN → FETCH, **no SORT stage**. If the task says *completed* trips, add the equality field first: `{ city: 1, status: 1, fare: -1, tripDate: 1 }`. Trade-off: `{city:1, tripDate:1}` examines fewer keys when the date range is very narrow but forces an in-memory SORT; compare `totalKeysExamined` and `executionTimeMillis` of both.
+2. *Social media posts (unbounded comments/likes) → subset pattern.*
+   `posts: { _id, author, text, media_url, createdAt, likeCount, commentCount, recentComments: [last 3] }` (homepage reads only this) · `comments: { post_id, user, text, createdAt }` with `createIndex({ post_id: 1, createdAt: -1 })` (detail page loads them separately, paginated) · `likes: { post_id, user_id }` with `createIndex({ post_id: 1, user_id: 1 }, { unique: true })`. Keep counters in sync with `$inc` when a like/comment is added.
+3. *IoT, 1 reading/second × 5000 devices → hourly buckets.*
+   `{ device_id: "D17", hour: ISODate("2026-12-21T10:00:00Z"), readings: [ { t: ISODate(...), value: 23.4 } ], count: 3600, min: 21.0, max: 25.2, sum: 84240 }` + `createIndex({ device_id: 1, hour: 1 })`. Documents per day: 5,000 × 24 = **120,000** instead of 5,000 × 86,400 = **432,000,000**. Insert with `updateOne({ device_id, hour }, { $push: { readings: r }, $inc: { count: 1, sum: r.value }, $min: { min: r.value }, $max: { max: r.value } }, { upsert: true })`.
+4. *Food delivery.* `db.orders.createIndex({ city: 1, restaurant: 1, status: 1, deliveryTime: -1 })` — the three equality fields first (any order among them; put the most selective first), then the sort field, so the index returns results already sorted (no SORT stage).
+5. *HR subset.* `employees: { emp_id, name, designation, department, email, phone, photo_url }` (homepage) and `employee_details: { emp_id, resume, certifications: [...], payroll_history: [...] }`; attendance logs grow forever → their own collection (bucket per employee per month) with `createIndex({ emp_id: 1, month: 1 })`.
+6. *News.* `db.articles.createIndex({ category: 1, publishDate: -1 })` → `find({ category: "Technology" }).sort({ publishDate: -1 })` uses IXSCAN with no SORT; add `.limit(20)` for the page; keep comments out of the article document (subset).
+7. *Why `find({ price: { $gt: 1000 } }).sort({ rating: -1 })` is slow:* with `{ price: 1 }` or `{ price: 1, rating: -1 }` the range on price comes first, so results aren't in rating order and MongoDB adds an in-memory **SORT** (expensive, memory-limited). Better index per ESR: `{ rating: -1, price: 1 }` → walks the index in rating order and filters price on the index keys (no SORT). Check with `explain` that the SORT stage disappeared.
+8. *Logistics, a scan every minute per shipment → daily buckets.* `{ shipment_id: "SH9", day: "2026-12-21", scans: [ { t: ISODate(...), location: "Rawalpindi Hub", status: "In transit" } ], count: 1440, lastStatus: "In transit" }` + `createIndex({ shipment_id: 1, day: 1 })` — max 1,440 scans per document, one read per shipment per day, `lastStatus` gives the current status without reading the array.
 
 ### 7b. Other post-mid MongoDB topics (in case a task uses them)
 The Drive only has the manuals up to Lab 10, so these come from the post-mid lectures (11–13) rather than a manual.
