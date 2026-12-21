@@ -25,7 +25,9 @@ Lab final: **Tuesday 22 December 2026**. This file covers every lab that was tau
 1. **Section 9.2 — stored procedures + exception handling** (Lab 7). Write all four Task Set 1 procedures from memory; the triggers in 9.3 come from the same lab, so revise them too.
 2. **Section 7 — SQL→NoSQL modelling, embedding vs referencing, indexes and `explain()`** (Lab 10, after the mids). Practise one full case study (banking, e-commerce or healthcare) end to end.
 3. Sections 2–4 (find, update, aggregation), because post-mid tasks are written with them.
-4. Your project viva is right after the lab: be ready to explain your project's collections, the schema patterns you used, your frequent queries, the indexes for them and before/after `explain()` timings.
+4. Your project viva is right after the lab. On 9 Dec the teacher (forwarded in the group) listed what the project and presentation must show: **database design and collections, the schema subset pattern, frequently accessed queries, and the indexes for them**; slides: introduction, class diagram, functionalities, each member's contribution. Be ready to explain why each index serves which query (ESR rule) and show before/after `explain("executionStats")` numbers (docs examined, time).
+
+Earlier in the group: 1 Dec class quiz was on lecture slides 7 and 8 (Cosmos DB, DynamoDB, Firestore, Hadoop) — those lectures are covered in the theory notes.
 
 The lab final is very likely a **case study** (like every manual): a scenario, then 5–10 tasks. Expect a **MongoDB part** (modelling, indexes, queries, aggregation) and an **Oracle PL/SQL part** (procedures with exception handling; possibly triggers). Practise writing both from memory.
 
