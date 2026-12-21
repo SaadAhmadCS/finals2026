@@ -14,7 +14,20 @@ Lab final: **Tuesday 22 December 2026**. This file covers every lab that was tau
 | 7/8 | Stored procedures, exception handling, triggers (`:OLD`/`:NEW`, audit tables, compound trigger) | Oracle APEX |
 | 10 | SQL → NoSQL transformation, embedding vs referencing, indexes, `.explain()` | mongosh |
 
-The lab final is very likely a **case study** (like every manual): a scenario, then 5–10 tasks. Expect both a **MongoDB part** (queries + aggregation + maybe schema/indexes) and an **Oracle PL/SQL part** (function / procedure / trigger). Practise writing both from memory.
+### Announcements in the class "BCS 6 A › Advance Database" WhatsApp group (read 21 Dec 2026)
+- **21 Dec, 5:33 PM (forwarded by the class admin):** "Before Mids 1 lab of Procedures is included." So the lab final covers the **labs after the mids plus the Stored Procedures lab (Lab 7)** from before the mids. Labs 1–5 (basic MongoDB queries, aggregation, APEX basics, functions) are not listed as separate topics, but post-mid tasks still use their syntax.
+- **20 Dec:** groups 8 and 16 have the project viva on Monday 10:30–11; **all remaining groups have the project viva on Tuesday in the lab, after the final lab**.
+- **21 Dec, 12:35 PM:** groups with a viva bring their laptop; remaining groups' viva is after the final lab.
+- **21 Dec, 12:34 PM:** Assignment 4 (group assignment) is uploaded on the portal.
+- No message in the group gives the exact time, venue or tool for the lab final. Ask your CR if you're unsure.
+
+**Priority for tonight, from that announcement:**
+1. **Section 9.2 — stored procedures + exception handling** (Lab 7). Write all four Task Set 1 procedures from memory; the triggers in 9.3 come from the same lab, so revise them too.
+2. **Section 7 — SQL→NoSQL modelling, embedding vs referencing, indexes and `explain()`** (Lab 10, after the mids). Practise one full case study (banking, e-commerce or healthcare) end to end.
+3. Sections 2–4 (find, update, aggregation), because post-mid tasks are written with them.
+4. Your project viva is right after the lab: be ready to explain your project's collections, the schema patterns you used, your frequent queries, the indexes for them and before/after `explain()` timings.
+
+The lab final is very likely a **case study** (like every manual): a scenario, then 5–10 tasks. Expect a **MongoDB part** (modelling, indexes, queries, aggregation) and an **Oracle PL/SQL part** (procedures with exception handling; possibly triggers). Practise writing both from memory.
 
 > Your lab mid was 18.5/30. The marks usually go on (1) syntax slips (missing `$`, quotes, brackets, `/` after PL/SQL), (2) wrong operator for arrays, and (3) not showing the output. Section 10 lists these.
 
@@ -400,6 +413,51 @@ db.readings.find({ patient_id: 12 }).sort({ timestamp: -1 }).limit(1)
 db.readings.find({ $or: [ { heart_rate: { $gt: 120 } }, { heart_rate: { $lt: 50 } }, { bp_sys: { $gt: 140 } } ] })
 ```
 Why the order matters: `{patient_id, timestamp}` first narrows to one patient (equality) and the entries are already sorted by time, so "latest" needs no in-memory sort. `{timestamp, patient_id}` would not.
+
+### 7b. Other post-mid MongoDB topics (in case a task uses them)
+The Drive only has the manuals up to Lab 10, so these come from the post-mid lectures (11–13) rather than a manual.
+```js
+// $lookup (join) — Lecture 12
+db.orders.aggregate([
+  { $lookup: { from: "customers", localField: "customer_id", foreignField: "_id", as: "customer" } },
+  { $unwind: "$customer" },
+  { $project: { _id: 0, order_id: 1, amount: 1, "customer.name": 1 } }
+])
+// Schema validation ("checks") — Lecture 12
+db.createCollection("contacts", { validator: { $jsonSchema: {
+  bsonType: "object", required: ["name", "email"],
+  properties: { name: { bsonType: "string" }, age: { bsonType: "number", minimum: 18 } } } },
+  validationAction: "error" })
+db.runCommand({ collMod: "contacts", validator: { $or: [ { phone: { $exists: true } }, { email: { $exists: true } } ] }, validationAction: "warn" })
+// Bucket pattern — Lecture 13 (one document per sensor per hour)
+db.readings.updateOne(
+  { sensor_id: "S1", hour: ISODate("2026-12-21T10:00:00Z"), count: { $lt: 360 } },
+  { $push: { measurements: { t: ISODate("2026-12-21T10:05:00Z"), temp: 24.1 } }, $inc: { count: 1, sum_temp: 24.1 } },
+  { upsert: true })
+// Subset pattern — keep only the latest 10 reviews inside the product
+db.products.updateOne({ _id: 1 }, { $push: { recent_reviews: { $each: [ { user: "Ali", stars: 5 } ], $sort: { date: -1 }, $slice: 10 } } })
+// Profiler / performance — Lecture 11
+db.setProfilingLevel(1, 50)        // log operations slower than 50 ms
+db.system.profile.find().sort({ ts: -1 }).limit(5)
+db.students.find({ name: "Ali" }).explain("executionStats")
+db.students.stats()                // collection + index sizes
+// Optimistic concurrency (versioning) and atomic update
+db.products.updateOne({ _id: 1, version: 7 }, { $set: { price: 950 }, $inc: { version: 1 } })
+db.items.updateOne({ _id: 5, qty: { $gte: 1 } }, { $inc: { qty: -1 } })
+// Multi-document transaction (needs a replica set / Atlas)
+const s = db.getMongo().startSession();
+s.startTransaction({ readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
+const acc = s.getDatabase("bank").accounts;
+acc.updateOne({ _id: "A" }, { $inc: { balance: -500 } });
+acc.updateOne({ _id: "B" }, { $inc: { balance: 500 } });
+s.commitTransaction();             // or s.abortTransaction()
+// Replication / sharding admin commands (Atlas or a local cluster)
+rs.status(); rs.conf(); db.hello()
+sh.enableSharding("shop"); sh.shardCollection("shop.orders", { customer_id: "hashed" }); sh.status()
+// Read preference / write concern on a query
+db.orders.find({}).readPref("secondaryPreferred")
+db.orders.insertOne({ item: "pen" }, { writeConcern: { w: "majority", j: true } })
+```
 
 ---
 
