@@ -26,6 +26,8 @@ Lab-style query writing (find / aggregate / indexes) is in [lab-final-prep.md](l
 
 The final is comprehensive but post-mid units (5 and 6) carry the most weight. Questions in assignments were **case studies** ("ShopSphere…": analyse, design, justify, compare) — expect the same style.
 
+> **Your teacher's portal (Learning Resources, checked 21 Dec) has Lectures 1–11 only** — Lecture 9 (distributed DB patterns, Cassandra), 10 (indexes, mapping rules, queries) and 11 (indexing & performance tuning, explain) were uploaded on 20 Dec, so expect them on the paper. The 1 Dec class quiz was on Lectures 7–8 (Cosmos DB, DynamoDB, Firestore, Hadoop).
+>
 > Lectures 1–13 were available in the shared Drive. Lectures after 13 (transactions onwards and the graph algorithms) weren't, so those sections are written from the syllabus topics and the text books' standard treatment. If the teacher's later slides use a different example, the method is the same.
 
 ---
