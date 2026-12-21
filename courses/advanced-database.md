@@ -25,3 +25,12 @@ Full prep: [lab final prep](../advanced-database/lab-final-prep.md) and [theory 
 - 21 Dec: Assignment 4 (group assignment) uploaded on the portal.
 - 9 Dec (teacher, forwarded): the project and presentation must include frequently accessed queries, indexes, database design, the schema subset pattern and collections; presentation slides: introduction, class diagram, functionalities, contributions.
 - 1 Dec: class quiz on lecture slides 7 and 8. Assignment 3: upload on the portal and hand in a printed copy.
+
+## Post-mid lab manuals on the portal (read 21 Dec 2026)
+
+- **Lab 9 (Hackolade):** transforming relational schemas to NoSQL document models. E-commerce Q1–Q6 (SQL model → Orders document with nested customer and address and an items array → mapping → visualization → forward engineering to JSON Schema → reverse engineering from JSON) and hospital Tasks 1–8 (embed vs reference decisions, JSON Schema / MongoDB validation).
+- **Lab 10:** SQL to NoSQL transformation with index optimization: index types (single, compound, multikey, text, geospatial, hashed), index properties (unique, sparse, TTL, partial), mapping rules (table→collection, row→document, PK→_id, FK→reference, JOIN→embedding or referencing).
+- **Lab 11 (MongoDB):** query optimization and indexing: COLLSCAN, IXSCAN, FETCH, SORT stages; `explain("executionStats")` (winningPlan, rejectedPlans, executionTimeMillis, totalDocsExamined, totalKeysExamined); compound indexes for equality + sort; Bucket pattern; Subset pattern. Eight lab tasks (ride-hailing trips, social posts, IoT hourly buckets, food delivery, HR profiles, news articles, a slow range+sort query, logistics daily buckets).
+- **Lab 13 (file titled "Lab 9 Solution Manual"):** full solutions to Lab 9, plus four new tasks: a university SQL→document transformation; embed vs reference for courses and instructors; reverse engineering a nested library-member JSON; schema constraints with five test documents.
+- The lab final also includes one pre-mid lab: Procedures.
+
