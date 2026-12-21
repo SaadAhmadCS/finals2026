@@ -6,6 +6,8 @@
 - **Theory final:** not announced yet.
 - The teacher checks registers: problem sets must be solved by hand on your register, "no register, no entry".
 
+**Final prep:** [linear-algebra/](../linear-algebra/README.md) (notes per chapter, solved past midterm, practice problems, mock final, formula sheet).
+
 ## Topics taught (lecture order)
 
 1. Systems of linear equations; matrices and operations; solving techniques (Gauss / Gauss-Jordan)
