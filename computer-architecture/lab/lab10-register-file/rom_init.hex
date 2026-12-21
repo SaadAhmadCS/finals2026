@@ -1,0 +1,10 @@
+// Lab 9 Task 2: MIPS machine code, one word per line
+20080005 // 0 addi $t0,$zero,5
+2009000A // 1 addi $t1,$zero,10
+01095020 // 2 add  $t2,$t0,$t1
+01285822 // 3 sub  $t3,$t1,$t0
+01096024 // 4 and  $t4,$t0,$t1
+01096825 // 5 or   $t5,$t0,$t1
+0109702A // 6 slt  $t6,$t0,$t1
+AC0A0000 // 7 sw   $t2,0($zero)
+8C0F0000 // 8 lw   $t7,0($zero)
