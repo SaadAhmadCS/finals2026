@@ -1,0 +1,27 @@
+# Introduction to Computer Architecture (EEE341)
+
+- **Teacher:** Fasih-ur-Rehman (theory). Lab instructor: Kamran Hashmi.
+- **Scheme:** theory + lab, 3 credits. Attendance 92%.
+- **Lab final evaluation:** Tuesday 22 Dec 2026 (lab instructor, CA (Lab) BCS 6A, 11 Dec).
+- **CA project:** a single-cycle MIPS datapath written in Verilog (the diagram is in the Lab 13 manual). Classmates shared an EDA Playground version with design.sv, testbench.sv and program.mem.
+- **Theory final:** not announced yet.
+
+## Topics taught
+
+Lab sequence (Verilog on EDA Playground): Lab 9 Memory Systems (RAM/ROM, write enable, posedge), Lab 10 More about Memory, Lab 11 ALU and Execution Unit, Lab 12 Single-Cycle Datapath, Lab 13 Control Unit and Processor, plus the MIPS instruction sheet (mipinst.pdf).
+
+Theory (from the course slides and the textbook chapters in the Drive): computer abstractions and performance, MIPS instruction set, computer arithmetic, the processor (single-cycle datapath and control, pipelining), memory hierarchy (caches), storage and I/O, parallel processing and multicores.
+
+Useful lab answers from the lab instructor (20 Dec): a decoder generates all minterms for its inputs; a multiplexer picks the ALU's second input (Rt for `add`, the sign-extended Instr[15:0] constant for `addi`); memories need `reg` because they store values; writing needs write-enable (WE) and the clock, reading needs neither; an 8-bit unsigned cell holds 0–255.
+
+## Materials
+
+| Material | Where |
+|---|---|
+| Lecture slides (10 files, 2 Oct and 29 Oct) | Portal → Learning Resources |
+| Lab09 - Memory Systems, Lab10 - More about Memory, Lab11 ALU and Execution Unit, Lab12 Single Cycle Datapath, Lab13 Control Unit and Processor, mipinst.pdf | WhatsApp → CA (Lab) BCS 6A |
+| Computer Architecture01–28.pptx, pipelining.pdf, parallel1.pdf | Classmate Drive → Introduction to Computer Architect → Lectures |
+| Patterson & Hennessy chapters 1–7 (.ppt) | Classmate Drive → Lectures by Senior (copies also sit in the Theory of Automata folder) |
+| Computer Architecture - Raw Lecture/Class Notes (Week 1 to 8).pdf (38 MB) | Classmate Drive → Introduction to Computer Architect |
+| Hamacher et al., Computer Organization and Embedded Systems 6e (PDF) | Classmate Drive → Introduction to Computer Architect |
+| Lab folders lab-1…Lab-17, Lab Assignments 1–4 and 6, Project | Classmate Drive → Introduction to Computer Architect → Lab |

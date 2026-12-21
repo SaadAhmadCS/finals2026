@@ -1,0 +1,35 @@
+# Machine Learning Fundamentals (AIC354)
+
+- **Teacher:** Dr. Sheraz Anjum. Lab: Sania Umer. Theory + lab, 3 credits. Attendance 79% (below the 80% line).
+- **Quiz 4:** next lecture after 21 Dec, on Reinforcement Learning. No retake.
+- **Lab:** project presentation and viva (random groups, from 16 Dec; students absent on 16 Dec could not present at the next lab). The lab project documentation counts as theory Assignment 4. Lab Assignment 4 is on Google Classroom.
+- **Theory final:** not announced yet.
+
+## Topics taught (lecture order)
+
+1. Introduction to ML (Lec 1–2)
+2. KNN (3–4)
+3. Decision trees (5–6)
+4. Naive Bayes (7)
+5. Linear regression (8); gradient descent (9); regularization (10)
+6. Logistic regression (11)
+7. Artificial neural networks (12–13)
+8. Underfitting, overfitting, cross-validation (15–16)
+9. SVM (17)
+10. Unsupervised learning: K-means, K-medoids (18)
+11. Reinforcement learning, Q-learning (Dec, recorded lectures on YouTube)
+
+The senior's slide set also covers Apriori, FP-growth/ECLAT and MDP/deep RL; check whether these were taught this term.
+
+## Materials
+
+| Material | Where |
+|---|---|
+| Nothing uploaded | Portal → Learning Resources (0 files) |
+| Lecture 1–18 PDFs (this term) | Classmate Drive → Machine Learning Fundamentals → ML Slides |
+| Senior slides (Week 1–5, decision trees, Apriori, FP-growth, MDP, deep RL) + Alpaydin textbook | Classmate Drive → ML Slides by Senior |
+| MACHINE LEARNING FUNDAMENTALS TERMINAL FALL 2024.pdf, MIDS SPRING 2024.pdf | Classmate Drive → Machine Learning Fundamentals (past papers) |
+| 13-Machine Learning-AIC354-LWP-V1.pdf (lecture-wise plan) | Classmate Drive → Machine Learning Fundamentals |
+| Lab-1…Lab-12, Mids Lab, Lab Assignments 1 and 3 | Classmate Drive → Lab |
+| MLF_Lab13.pdf, MLF-A4-Lab.pdf, datasets (house price, social network, YouTube spam) | WhatsApp → Machine Learning Lab BCS 6A |
+| RL / Q-learning lecture videos | Links forwarded in BCS 6-A Official |
