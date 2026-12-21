@@ -1,0 +1,1079 @@
+# Advanced Database Systems (CSC316) — Lab Final Prep
+
+Lab final: **Tuesday 22 December 2026**. This file covers every lab that was taught this semester, with the exact syntax, solved examples, all the lab-manual tasks solved, a practice paper with expected outputs, and the mistakes that cost marks.
+
+**What the labs covered (from the lab manuals in the shared Drive):**
+
+| Lab | Topic | Tool |
+|---|---|---|
+| 1 | JSON, mongo shell basics, `find()` with comparison/logical operators, `updateOne/updateMany` | mongosh / Compass / OneCompiler |
+| 2 | Queries: projection, sort, limit, skip, regex, arrays (`$all`, `$in`, `$size`), nested fields, `$exists` | mongosh / Compass |
+| 3 | Aggregation pipeline: `$match`, `$group`, `$project`, `$sort`, `$limit`, `$skip`, `$unwind`, `$count`, `$addFields` | mongosh |
+| 4 | Oracle APEX SQL Workshop: CREATE/INSERT/CRUD, concatenation, arithmetic, DESC, DISTINCT, q-quote, IN, BETWEEN | Oracle APEX |
+| 5 | Functions: scalar functions, table functions (object type + collection type + `TABLE()`), SQL Server/MySQL versions | Oracle APEX (+ SQL Server) |
+| 7/8 | Stored procedures, exception handling, triggers (`:OLD`/`:NEW`, audit tables, compound trigger) | Oracle APEX |
+| 10 | SQL → NoSQL transformation, embedding vs referencing, indexes, `.explain()` | mongosh |
+
+The lab final is very likely a **case study** (like every manual): a scenario, then 5–10 tasks. Expect both a **MongoDB part** (queries + aggregation + maybe schema/indexes) and an **Oracle PL/SQL part** (function / procedure / trigger). Practise writing both from memory.
+
+> Your lab mid was 18.5/30. The marks usually go on (1) syntax slips (missing `$`, quotes, brackets, `/` after PL/SQL), (2) wrong operator for arrays, and (3) not showing the output. Section 10 lists these.
+
+---
+
+## 1. MongoDB shell basics (Lab 1)
+
+```js
+show dbs                 // list databases (an empty DB is NOT shown until it has a document)
+use UniversityDB         // switch / create database
+db                       // show current database
+show collections
+db.createCollection("students")
+db.students.drop()       // delete collection
+db.dropDatabase()        // delete current database
+```
+
+Start the local server on Windows (from the Lab 2 manual): `cmd` → Run as administrator → `net start MongoDB`; check with `sc query mongodb`.
+
+**In Compass** you only type the **filter** part, e.g. `{ city: "Lahore" }`, not `db.users.find(...)`. Projection and sort go in their own boxes (Options).
+
+### JSON / document rules
+- Document = `{ key: value, ... }`; array = `[ ... ]`; nested document = `{ address: { area: "DHA", zip: 54000 } }`.
+- Strings in quotes, numbers without quotes (`"100"` is a string, `100` is a number — `{likes: {$gt: 50}}` will not match `"100"`).
+- Every document gets `_id` (ObjectId) automatically unless you give one; `_id` must be unique.
+
+### Insert
+```js
+db.students.insertOne({ student_id: 101, name: "Ali Khan", department: "CS", semester: 6, cgpa: 3.45 })
+db.students.insertMany([ {...}, {...} ])
+```
+
+---
+
+## 2. Reading data: `find()` (Labs 1–2)
+
+```js
+db.coll.find(filter, projection).sort({...}).skip(n).limit(n)
+db.coll.findOne(filter)
+db.coll.countDocuments(filter)
+db.coll.distinct("city")              // unique values of a field
+db.coll.find().pretty()
+```
+
+### Comparison operators
+| Operator | Meaning | Example |
+|---|---|---|
+| `$eq` | = | `{semester: {$eq: 6}}` (same as `{semester: 6}`) |
+| `$ne` | ≠ | `{city: {$ne: "Lahore"}}` |
+| `$gt` / `$gte` | > / ≥ | `{cgpa: {$gt: 3.5}}` |
+| `$lt` / `$lte` | < / ≤ | `{age: {$lte: 22}}` |
+| `$in` / `$nin` | in list / not in list | `{city: {$in: ["Lahore","Karachi"]}}` |
+
+Range (between): `{ age: { $gte: 25, $lte: 35 } }` — both conditions inside ONE object.
+
+### Logical operators
+```js
+// AND (implicit) — comma between conditions on different fields
+db.students.find({ department: "CS", fee_status: "Paid" })
+// AND (explicit) — needed when the same field appears twice or for readability
+db.students.find({ $and: [ { age: { $gt: 25 } }, { city: "Lahore" } ] })
+// OR
+db.students.find({ $or: [ { name: "Clark" }, { dept: "Sales" } ] })
+// NOR (neither condition true)
+db.students.find({ $nor: [ { city: "Lahore" }, { fee_status: "Paid" } ] })
+// NOT (wraps an operator expression)
+db.students.find({ cgpa: { $not: { $gte: 2.5 } } })   // cgpa < 2.5 OR cgpa missing
+// AND + OR combined
+db.users.find({ $and: [ { age: { $gt: 20 } }, { $or: [ { name: /^A/ }, { name: /n$/ } ] } ] })
+```
+
+### Projection (choose fields)
+```js
+db.users.find({}, { name: 1, age: 1, _id: 0 })   // show only name, age; hide _id
+db.users.find({}, { password: 0 })               // show everything except password
+```
+Rule: don't mix 1 and 0 in one projection, **except** `_id: 0`.
+
+### Sort / limit / skip / pagination
+```js
+db.users.find().sort({ age: -1 })                // -1 descending, 1 ascending
+db.users.find().sort({ age: 1, name: 1 })        // tie-break on name
+db.users.find().limit(3)
+db.users.find().sort({ age: 1 }).skip(2).limit(3)
+// Page p with k per page:  skip((p-1)*k).limit(k)   → page 3, 4 per page = skip(8).limit(4)
+```
+
+### Arrays
+```js
+{ skills: "MongoDB" }                          // array CONTAINS "MongoDB"
+{ skills: { $all: ["MongoDB", "Python"] } }    // contains BOTH (any order)
+{ skills: { $in: ["MongoDB", "Python"] } }     // contains AT LEAST ONE
+{ skills: { $ne: "MongoDB" } }                 // does NOT contain MongoDB
+{ skills: { $nin: ["Java", "C++"] } }          // contains none of these
+{ skills: { $size: 3 } }                       // exactly 3 elements ($size takes only an exact number)
+{ "skills.1": { $exists: true } }              // at least 2 elements (index 1 exists)
+{ "skills.0": "Python" }                       // first element is Python
+{ $expr: { $gt: [ { $size: "$skills" }, 1 ] } } // more than 1 element (alternative)
+{ enrollments: { $elemMatch: { course_id: 101, grade: "A" } } } // ONE element matches both
+```
+
+### Nested (embedded) fields — use dot notation **in quotes**
+```js
+db.users.find({ "address.area": "DHA" })
+db.users.find({ "address.zip": { $exists: true } })
+```
+
+### Regex (pattern match)
+```js
+{ name: /^A/ }                     // starts with A
+{ name: /n$/ }                     // ends with n
+{ title: /man/i }                  // contains "man", case-insensitive
+{ title: { $regex: "man", $options: "i" } }   // same thing, string form
+```
+
+### Field existence / type
+```js
+{ zip: { $exists: true } }   { zip: { $exists: false } }   { zip: null }  // null OR missing
+{ age: { $type: "number" } }
+```
+
+---
+
+## 3. Update and delete (Lab 1 Activity 8)
+
+```js
+db.listings.updateOne({ name: "Beautiful Apartment 1" }, { $set: { bedrooms: 3, beds: 4 } })
+db.listings.updateMany({ property_type: "Apartment" }, { $set: { property_type: "Home" } })
+
+// Lab 1 Task 6: Student ID 125 moved from Islamabad to Rawalpindi
+db.students.updateOne({ student_id: 125 }, { $set: { city: "Rawalpindi" } })
+```
+
+| Operator | Use |
+|---|---|
+| `$set` | set/overwrite a field (creates it if missing) |
+| `$unset` | remove field: `{ $unset: { fee_status: "" } }` |
+| `$inc` | add: `{ $inc: { likes: 1 } }`, subtract: `{ $inc: { stock: -2 } }` |
+| `$mul` | multiply: `{ $mul: { salary: 1.1 } }` |
+| `$rename` | `{ $rename: { "fname": "first_name" } }` |
+| `$push` | add to array: `{ $push: { skills: "Go" } }` |
+| `$addToSet` | add only if not already present |
+| `$pull` | remove matching values: `{ $pull: { skills: "Java" } }` |
+| `$pop` | remove last (1) / first (-1) element |
+
+```js
+db.students.updateMany({}, { $set: { status: "Active" } })             // add field to all
+db.students.updateOne({ student_id: 999 }, { $set: { name: "New" } }, { upsert: true }) // insert if not found
+db.students.replaceOne({ student_id: 101 }, { student_id: 101, name: "Ali K." })     // replaces whole doc
+db.students.deleteOne({ student_id: 107 })
+db.students.deleteMany({ fee_status: "Unpaid" })
+db.students.deleteMany({})        // delete all documents (collection stays)
+```
+Shell result to quote in the answer: `{ acknowledged: true, matchedCount: 1, modifiedCount: 1 }` / `{ acknowledged: true, deletedCount: 2 }`.
+
+---
+
+## 4. Aggregation pipeline (Lab 3)
+
+```js
+db.collection.aggregate([ { stage1 }, { stage2 }, ... ])
+```
+Documents flow top to bottom; the output of each stage is the input of the next. **Field references inside stages need `$`**: `"$cgpa"`, but the *new* field names you create don't.
+
+| Stage | SQL equivalent | Example |
+|---|---|---|
+| `$match` | WHERE (before group) / HAVING (after group) | `{ $match: { semester: 6 } }` |
+| `$group` | GROUP BY | `{ $group: { _id: "$department", total: { $sum: 1 } } }` |
+| `$project` | SELECT columns / computed columns | `{ $project: { _id: 0, name: 1, annual: { $multiply: ["$salary", 12] } } }` |
+| `$addFields` | add computed column, keep all others | `{ $addFields: { status: "Active" } }` |
+| `$sort` | ORDER BY | `{ $sort: { total: -1 } }` |
+| `$limit` / `$skip` | LIMIT / OFFSET | `{ $limit: 5 }` |
+| `$unwind` | flatten an array (one doc per element) | `{ $unwind: "$skills" }` |
+| `$count` | COUNT(*) → single doc | `{ $count: "totalStudents" }` |
+| `$lookup` | LEFT JOIN | see below |
+
+**Accumulators inside `$group`:** `$sum` (`$sum: 1` counts, `$sum: "$field"` totals), `$avg`, `$min`, `$max`, `$push` (list incl. duplicates), `$addToSet` (unique list), `$first`, `$last`.
+
+`_id: null` groups the whole collection into one result:
+```js
+db.students.aggregate([ { $group: { _id: null, avgCgpa: { $avg: "$cgpa" }, n: { $sum: 1 } } } ])
+```
+Group by two fields:
+```js
+{ $group: { _id: { dept: "$department", sem: "$semester" }, n: { $sum: 1 } } }
+```
+Conditional field (`$cond`) — Lab 3 task "add status field based on CGPA":
+```js
+db.students.aggregate([
+  { $addFields: { status: { $cond: [ { $gte: ["$cgpa", 3.5] }, "Excellent",
+                     { $cond: [ { $gte: ["$cgpa", 2.5] }, "Good", "Probation" ] } ] } } }
+])
+// $switch version
+{ $addFields: { status: { $switch: { branches: [
+    { case: { $gte: ["$cgpa", 3.5] }, then: "Excellent" },
+    { case: { $gte: ["$cgpa", 2.5] }, then: "Good" } ], default: "Probation" } } } }
+```
+To **save** the new field permanently (not just in the output), use an update with a pipeline:
+```js
+db.students.updateMany({}, [ { $set: { status: { $cond: [ { $gte: ["$cgpa", 3.5] }, "Excellent", "Regular" ] } } } ])
+```
+Join (`$lookup`):
+```js
+db.orders.aggregate([
+  { $lookup: { from: "customers", localField: "customer_id", foreignField: "_id", as: "customer" } },
+  { $unwind: "$customer" }
+])
+```
+Useful expression operators: `$multiply`, `$add`, `$subtract`, `$divide`, `$round: ["$x", 2]`, `$concat: ["$first", " ", "$last"]`, `$size: "$skills"`, `$toUpper`, `$year: "$date"`.
+
+### Lab 3 graded tasks — solved
+```js
+// 1. Collection with 20+ documents, 7-8 fields (sample of the shape)
+db.students.insertMany([
+  { name: "Ali", semester: 1, cgpa: 3.6, age: 19, city: "Islamabad", gender: "M", skills: ["Python","SQL"] },
+  { name: "Sara", semester: 3, cgpa: 3.2, age: 20, city: "Wah", gender: "F", skills: ["MongoDB"] },
+  // ... 18 more
+])
+// 2a. Students in Semester 1
+db.students.aggregate([ { $match: { semester: 1 } } ])
+// 2b. CGPA > 3.5
+db.students.aggregate([ { $match: { cgpa: { $gt: 3.5 } } } ])
+// 2c. From Islamabad
+db.students.aggregate([ { $match: { city: "Islamabad" } } ])
+// 3. Skills per semester
+db.students.aggregate([ { $unwind: "$skills" },
+  { $group: { _id: "$semester", skills: { $addToSet: "$skills" } } }, { $sort: { _id: 1 } } ])
+// 4. Number of students in each skill
+db.students.aggregate([ { $unwind: "$skills" },
+  { $group: { _id: "$skills", totalStudents: { $sum: 1 } } }, { $sort: { totalStudents: -1 } } ])
+// 5. Average age in each group (e.g. each semester)
+db.students.aggregate([ { $group: { _id: "$semester", avgAge: { $avg: "$age" } } } ])
+// 6. $addFields status based on CGPA → see $cond above
+```
+
+---
+
+## 5. Lab 2 tasks — solved
+
+**Movies** `{ title, genre[], rating, awards, year }`
+```js
+db.movies.find({ rating: { $gte: 8.5 } })                                        // 1
+db.movies.find({}, { title: 1, rating: 1, _id: 0 })                              // 2
+db.movies.find({ year: { $gt: 2010 } }).sort({ rating: -1 })                     // 3
+db.movies.find({ genre: { $all: ["Sci-Fi", "Thriller"] } })                      // 4
+db.movies.find({ rating: { $gt: 8 }, awards: { $gt: 30 } })                      // 5
+db.movies.find().sort({ rating: -1 }).skip(2).limit(5)                           // 6
+db.movies.find({ year: { $gte: 2000, $lte: 2015 }, rating: { $gt: 7.5 } })       // 7
+db.movies.find({ "genre.1": { $exists: true } })                                 // 8 more than one genre
+db.movies.find({ genre: { $ne: "Comedy" }, rating: { $gte: 8, $lte: 9 }, awards: { $gt: 20 } }) // 9
+db.movies.find({ title: /man/i })                                                // 10
+db.movies.find().sort({ year: 1 }).skip(8).limit(4)                              // 11 page 3, 4 per page
+db.movies.find({ rating: { $gt: 8 }, awards: { $gt: 10 } }).sort({ year: 1 }).limit(3) // 12
+```
+**Patients** `{ name, age, gender, diseases[], visits, location{city, hospital} }`
+```js
+db.patients.find({ age: { $gte: 40, $lte: 60 }, "location.city": { $in: ["Karachi","Lahore"] }, diseases: "Diabetes" }) // 1
+db.patients.find({ "diseases.1": { $exists: true } })                                         // 2
+db.patients.find({ diseases: { $ne: "Hypertension" }, visits: { $gt: 5 } })                    // 3
+db.patients.find({ age: { $gt: 30 }, "location.city": "Karachi", diseases: { $in: ["Diabetes","Heart Disease"] } }) // 4
+db.patients.find().sort({ visits: -1 }).skip(3).limit(5)                                       // 5
+```
+
+## 6. Lab 1 tasks — solved
+
+**Task 1 (blog):** ERD: `Blog(title PK, created_at, description, url, blogger_name, likes)` 1—* `Comment(commenter_name, text, datetime, likes)`; Blog *—* Tag. In a document model, everything goes in **one** collection with comments and tags **embedded** (they're always read with the blog):
+```js
+db.blogs.insertOne({
+  title: "Intro to MongoDB",            // unique → could also be _id
+  created_at: ISODate("2026-12-01T10:00:00Z"),
+  description: "Basics of document databases",
+  url: "https://example.com/intro-mongodb",
+  tags: ["mongodb", "nosql", "database"],
+  blogger: "Ali",
+  likes: 120,
+  comments: [
+    { name: "Sara", text: "Great post!", datetime: ISODate("2026-12-02T09:00:00Z"), likes: 5 },
+    { name: "Usman", text: "Very clear", datetime: ISODate("2026-12-02T11:30:00Z"), likes: 2 }
+  ]
+})
+db.blogs.createIndex({ title: 1 }, { unique: true })   // enforce unique title
+```
+**Task 2 (AirBnB listings):**
+```js
+db.listingsAndReviews.find({ property_type: "House" }).count()   // or countDocuments({...})
+db.listingsAndReviews.find({ number_of_reviews: { $gt: 100 } })
+db.listingsAndReviews.countDocuments({ beds: 8 })
+db.listingsAndReviews.countDocuments({ bedrooms: 3, "review_scores.review_scores_rating": { $gt: 80 } })
+db.listingsAndReviews.find({ amenities: "Cable TV", accommodates: { $gt: 6 }, cancellation_policy: "moderate" })
+```
+**Task 3 (UniversityDB):**
+```js
+db.students.find({ department: "Computer Science" })                               // 1
+db.students.find({ cgpa: { $gt: 3.50 } })                                          // 2
+db.students.find({ cgpa: { $lt: 2.50 }, semester: { $gt: 4 } })                   // 3
+db.students.find({ semester: { $eq: 6 } })                                         // 4
+db.students.find({ department: "Computer Science", fee_status: "Paid" },
+                 { _id: 0, student_id: 1, name: 1, department: 1, cgpa: 1, fee_status: 1 }) // 5
+db.students.updateOne({ student_id: 125 }, { $set: { city: "Rawalpindi" } })       // 6
+```
+
+---
+
+## 7. Data modelling and indexes (Lab 10)
+
+### SQL → MongoDB mapping
+| SQL | MongoDB |
+|---|---|
+| Database | Database |
+| Table | Collection |
+| Row | Document |
+| Column | Field |
+| Primary key | `_id` |
+| Foreign key | Reference (store the other document's `_id`) |
+| JOIN | Embedding, or referencing + `$lookup` |
+
+### Embed or reference?
+| Embed when… | Reference when… |
+|---|---|
+| one-to-one or one-to-few | one-to-many with **unbounded** growth (e.g. transactions, sensor readings, logs) |
+| data is always read together | data is shared/reused by many parents (instructor, product, author) |
+| child has no meaning on its own | many-to-many relationships |
+| read-heavy, need speed (no joins) | child is updated often on its own, or document would get too big (16 MB limit) |
+
+Many-to-many = break into two one-to-many: e.g. `students.course_ids: [101, 102]` (reference) or embed a small summary.
+
+### Index syntax (the manual's shorthand like `createindex('src','dst')` is NOT valid — use this)
+```js
+db.students.createIndex({ name: 1 })                                   // single field
+db.students.createIndex({ "enrollments.course_id": 1, "enrollments.semester": 1 }) // compound (+multikey)
+db.students.createIndex({ skills: 1 })                                 // multikey (array field → automatic)
+db.students.createIndex({ "address.city": 1 })                         // nested field
+db.products.createIndex({ name: "text", description: "text" })         // text (one per collection)
+db.users.createIndex({ email: 1 }, { unique: true })                   // unique
+db.students.createIndex({ "enrollments.grade": 1 }, { sparse: true })  // sparse: only docs having the field
+db.sensor_data.createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }) // TTL: delete after 30 days (field must be a Date)
+db.orders.createIndex({ amount: 1 }, { partialFilterExpression: { amount: { $gt: 10000 } } }) // partial
+db.users.createIndex({ user_id: "hashed" })                            // hashed (for hashed sharding)
+db.places.createIndex({ location: "2dsphere" })                        // geospatial
+db.coll.getIndexes()
+db.coll.dropIndex("name_1")
+db.coll.find({ $text: { $search: "laptop" } })                          // uses the text index
+```
+**Compound index rule — ESR:** put **E**quality fields first, then **S**ort fields, then **R**ange fields. **Prefix rule:** index `{a:1, b:1, c:1}` supports queries on `a`, `a+b`, `a+b+c`, not on `b` alone.
+
+### `.explain()`
+```js
+db.students.find({ "enrollments.course_id": 101 }).explain("executionStats")
+```
+Read these lines: `winningPlan.stage` — **IXSCAN** (index used) vs **COLLSCAN** (full scan, no index); `nReturned`; `totalKeysExamined`; `totalDocsExamined`; `executionTimeMillis`. A good index gives `totalDocsExamined ≈ nReturned`.
+
+### Lab 10 tasks — model answers
+**Task 1 Banking.** `customers` (embed small, bounded `accounts` summary: account_no, type, balance) and a **separate** `transactions` collection referencing `account_no` + `customer_id` (unbounded, high write volume → must be referenced; embedding would grow past 16 MB).
+```js
+db.transactions.insertOne({ account_no: "PK001", customer_id: 1, type: "deposit", amount: 15000, date: ISODate("2026-12-01T10:00:00Z") })
+db.transactions.createIndex({ account_no: 1, date: -1 })   // compound: history of an account, newest first
+db.transactions.createIndex({ amount: 1 })                 // range: amount > 10000
+db.transactions.createIndex({ date: 1 })                   // range: monthly summaries
+db.transactions.createIndex({ customer_id: 1, date: -1 })  // last 10 of a user
+db.transactions.find({ amount: { $gt: 10000 } })
+db.transactions.find({ customer_id: 1 }).sort({ date: -1 }).limit(10)
+db.transactions.aggregate([ { $group: { _id: { m: { $month: "$date" }, y: { $year: "$date" } }, total: { $sum: "$amount" }, n: { $sum: 1 } } } ])
+db.transactions.find({ amount: { $gt: 10000 } }).explain("executionStats")
+```
+**Task 2 E-commerce.** `users`, `products` (referenced — shared by millions of orders), `orders` with embedded `items: [{ product_id, name, price, qty }]` (snapshot of price at order time), `reviews` referencing `product_id` + `user_id`.
+```js
+db.products.createIndex({ name: "text", description: "text" })
+db.products.createIndex({ category: 1, price: 1 })          // equality (category) then range (price)
+db.orders.createIndex({ "items.product_id": 1 })            // multikey
+db.orders.createIndex({ user_id: 1, order_date: -1 })
+db.products.find({ $text: { $search: "wireless headphones" } })
+db.products.find({ category: "Electronics", price: { $gte: 5000, $lte: 20000 } })
+db.orders.find({ user_id: 7 }).sort({ order_date: -1 })
+db.orders.aggregate([ { $unwind: "$items" }, { $group: { _id: "$items.product_id", sold: { $sum: "$items.qty" } } }, { $sort: { sold: -1 } }, { $limit: 5 } ])
+```
+Trade-off: every index speeds reads but slows inserts/updates and uses RAM.
+
+**Task 3 Healthcare.** `patients` (embed a few recent visits/prescriptions or reference them), `readings` time-series collection `{ patient_id, timestamp, heart_rate, bp_sys, bp_dia }` (referenced: continuous growth).
+```js
+db.readings.createIndex({ patient_id: 1, timestamp: -1 })              // latest readings per patient
+db.readings.createIndex({ timestamp: 1 }, { expireAfterSeconds: 604800 }) // TTL: auto-delete after 7 days
+db.readings.find({ patient_id: 12 }).sort({ timestamp: -1 }).limit(1)
+db.readings.find({ $or: [ { heart_rate: { $gt: 120 } }, { heart_rate: { $lt: 50 } }, { bp_sys: { $gt: 140 } } ] })
+```
+Why the order matters: `{patient_id, timestamp}` first narrows to one patient (equality) and the entries are already sorted by time, so "latest" needs no in-memory sort. `{timestamp, patient_id}` would not.
+
+---
+
+## 8. Oracle APEX SQL (Lab 4)
+
+Open: `http://localhost:8080/ords` (or `/apex`) → workspace login → **SQL Workshop → SQL Commands**. Check tables in **Object Browser**.
+
+```sql
+CREATE TABLE Students (
+  StudentID  NUMBER PRIMARY KEY,
+  FirstName  VARCHAR2(30) NOT NULL,
+  LastName   VARCHAR2(30),
+  Class      VARCHAR2(10),
+  Marks      NUMBER(5,2),
+  GPA        NUMBER(3,2),
+  Salary     NUMBER(10,2)          -- "currency" type in Oracle = NUMBER(p,2)
+);
+INSERT INTO Students VALUES (1, 'Ali', 'Khan', 'CS6A', 85, 3.45, 25000);
+INSERT INTO Students (StudentID, FirstName, Marks) VALUES (2, 'Sara', 40);
+COMMIT;
+
+SELECT * FROM Students;                                   -- Read
+UPDATE Students SET Marks = 90 WHERE StudentID = 1;       -- Update
+DELETE FROM Students WHERE StudentID = 2;                 -- Delete
+```
+| Task | Correct Oracle syntax |
+|---|---|
+| Concatenation | `SELECT FirstName || ' ' || LastName AS FullName FROM Students;` or `CONCAT(FirstName, LastName)` (CONCAT takes exactly 2 args). The manual's `FirstName.concat(LastName)` is **not** valid Oracle. |
+| Arithmetic | `SELECT Salary, Salary * 12 AS AnnualSalary FROM Employees;` |
+| DESCRIBE | `DESC Students;` (or `DESCRIBE Students;`) |
+| DISTINCT | `SELECT DISTINCT FirstName FROM Customers;` and count: `SELECT COUNT(DISTINCT FirstName) FROM Customers;` |
+| q-quote | `SELECT q'["FirstName"]' AS Name FROM dual;` · `SELECT q'[Sara's book]' FROM dual;` (lets you use quotes inside text without escaping; escaping way: `'Sara''s'`) |
+| IN | `SELECT * FROM Students WHERE Marks IN (10, 20, 30, 40, 50, 60, 65);` |
+| BETWEEN | `SELECT * FROM Students WHERE Marks BETWEEN 79 AND 105;` (inclusive both ends) |
+| Others | `LIKE 'A%'`, `IS NULL`, `ORDER BY Marks DESC`, `NVL(Marks, 0)`, `UPPER()`, `ROUND(x,2)`, `SYSDATE`, `FETCH FIRST 3 ROWS ONLY` |
+| ALTER | `ALTER TABLE Students ADD (Email VARCHAR2(50));` `ALTER TABLE Students MODIFY (FirstName VARCHAR2(50));` `ALTER TABLE Students DROP COLUMN Email;` |
+
+`dual` is Oracle's one-row dummy table — use it to test functions: `SELECT NetPay(100) FROM dual;`
+
+---
+
+## 9. PL/SQL in Oracle APEX (Labs 5 and 7)
+
+**Golden rules (APEX SQL Commands):**
+- Run **one** program unit (function / procedure / trigger) at a time; in SQL Scripts end each with `/` on its own line.
+- Parameters have **no `@`**; use `p_name IN NUMBER`. Inside a function/procedure use `:=` to assign, `SELECT ... INTO var` to read a value.
+- Use `VARCHAR2`, `NUMBER`, `DATE`.
+- `IF ... THEN ... ELSIF ... ELSE ... END IF;` (it's **ELSIF**, not ELSEIF).
+- Errors: `RAISE_APPLICATION_ERROR(-20001, 'message');` (number between -20000 and -20999).
+- See compile errors: `SELECT name, line, position, text FROM user_errors;` (APEX also shows them).
+- Run a procedure: `BEGIN proc_name(args); END;` — Oracle has no `EXEC` in APEX SQL Commands.
+- Print: `DBMS_OUTPUT.PUT_LINE('text ' || var);` (APEX shows it under the results).
+
+### 9.1 Functions (Lab 5)
+General syntax:
+```sql
+CREATE OR REPLACE FUNCTION func_name (p_x IN NUMBER) RETURN NUMBER IS
+  v_result NUMBER;
+BEGIN
+  v_result := p_x * 2;
+  RETURN v_result;
+END;
+/
+SELECT func_name(5) FROM dual;
+```
+Function vs procedure: a function **must RETURN one value** and can be used inside SELECT; a procedure doesn't return (can use OUT params) and is called in a BEGIN…END block.
+
+**Net pay (manual example):**
+```sql
+CREATE OR REPLACE FUNCTION NetPay (p_sal IN NUMBER) RETURN NUMBER IS
+  v_np NUMBER;
+BEGIN
+  IF p_sal < 150 THEN v_np := p_sal;
+  ELSE v_np := p_sal - (0.10 * p_sal);
+  END IF;
+  RETURN v_np;
+END;
+/
+SELECT NetPay(100) AS Net_Pay FROM dual;   -- 100
+SELECT NetPay(4000) AS Net_Pay FROM dual;  -- 3600
+```
+
+**Task 1 – MaxOfTwo / Task 2 – MinOfTwo**
+```sql
+CREATE OR REPLACE FUNCTION MaxOfTwo (p_a IN NUMBER, p_b IN NUMBER) RETURN NUMBER IS
+BEGIN
+  IF p_a > p_b THEN RETURN p_a; ELSE RETURN p_b; END IF;
+END;
+/
+SELECT MaxOfTwo(10,25), MaxOfTwo(50,20), MaxOfTwo(7,7) FROM dual;   -- 25 | 50 | 7
+
+CREATE OR REPLACE FUNCTION MinOfTwo (p_a IN NUMBER, p_b IN NUMBER) RETURN NUMBER IS
+BEGIN
+  IF p_a < p_b THEN RETURN p_a; ELSE RETURN p_b; END IF;   -- equal → returns p_b (same value)
+END;
+/
+SELECT MinOfTwo(10,25), MinOfTwo(50,20), MinOfTwo(-5,3), MinOfTwo(7,7) FROM dual;  -- 10 | 20 | -5 | 7
+```
+**Task 3 – NetSalary**
+```sql
+CREATE OR REPLACE FUNCTION NetSalary (p_sal IN NUMBER) RETURN NUMBER IS
+BEGIN
+  IF p_sal < 30000 THEN RETURN p_sal;
+  ELSIF p_sal < 60000 THEN RETURN p_sal - p_sal * 0.05;
+  ELSE RETURN p_sal - p_sal * 0.10;
+  END IF;
+END;
+/
+SELECT NetSalary(25000), NetSalary(50000), NetSalary(80000) FROM dual;  -- 25000 | 47500 | 72000
+```
+**Task 4 – GetGrade / Task 5 – CheckResult**
+```sql
+CREATE OR REPLACE FUNCTION GetGrade (p_marks IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  IF    p_marks >= 80 THEN RETURN 'A';
+  ELSIF p_marks >= 70 THEN RETURN 'B';
+  ELSIF p_marks >= 60 THEN RETURN 'C';
+  ELSIF p_marks >= 50 THEN RETURN 'D';
+  ELSE RETURN 'F';
+  END IF;
+END;
+/
+SELECT GetGrade(92), GetGrade(75), GetGrade(63), GetGrade(55), GetGrade(30) FROM dual;  -- A | B | C | D | F
+
+CREATE OR REPLACE FUNCTION CheckResult (p_marks IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  IF p_marks >= 50 THEN RETURN 'PASS'; ELSE RETURN 'FAIL'; END IF;
+END;
+/
+SELECT CheckResult(75), CheckResult(42) FROM dual;  -- PASS | FAIL
+```
+**Task 6 – GetEmployeeSalary / Task 7 – AnnualSalary** (functions that read a table)
+```sql
+CREATE TABLE Employee (id NUMBER PRIMARY KEY, fname VARCHAR2(50), gender VARCHAR2(10), salary NUMBER);
+INSERT INTO Employee VALUES (101, 'Ali', 'Male', 50000);
+INSERT INTO Employee VALUES (102, 'Sara', 'Female', 65000);
+INSERT INTO Employee VALUES (103, 'Ahmed', 'Male', 55000);
+INSERT INTO Employee VALUES (104, 'Ayesha', 'Female', 70000);
+INSERT INTO Employee VALUES (105, 'Hira', 'Female', 30000);
+COMMIT;
+
+CREATE OR REPLACE FUNCTION GetEmployeeSalary (p_id IN NUMBER) RETURN NUMBER IS
+  v_sal Employee.salary%TYPE;
+BEGIN
+  SELECT salary INTO v_sal FROM Employee WHERE id = p_id;
+  RETURN v_sal;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN RETURN NULL;     -- no such employee
+END;
+/
+SELECT GetEmployeeSalary(101) FROM dual;   -- 50000
+
+CREATE OR REPLACE FUNCTION AnnualSalary (p_id IN NUMBER) RETURN NUMBER IS
+  v_sal NUMBER;
+BEGIN
+  SELECT salary INTO v_sal FROM Employee WHERE id = p_id;
+  RETURN v_sal * 12;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN RETURN NULL;
+END;
+/
+SELECT AnnualSalary(102) FROM dual;        -- 780000
+SELECT id, fname, AnnualSalary(id) AS annual FROM Employee;   -- function inside a query
+```
+**Task 8 – Table function (object type + collection type + TABLE())**
+```sql
+CREATE OR REPLACE TYPE Employee_Obj AS OBJECT (id NUMBER, fname VARCHAR2(50), gender VARCHAR2(10), salary NUMBER);
+/
+CREATE OR REPLACE TYPE Employee_Table AS TABLE OF Employee_Obj;
+/
+CREATE OR REPLACE FUNCTION GetEmployeeByID (p_id IN NUMBER) RETURN Employee_Table AS
+  v_emps Employee_Table;
+BEGIN
+  SELECT Employee_Obj(id, fname, gender, salary)
+  BULK COLLECT INTO v_emps
+  FROM Employee WHERE id = p_id;
+  RETURN v_emps;
+END;
+/
+SELECT * FROM TABLE(GetEmployeeByID(101));
+-- ID  FNAME  GENDER  SALARY
+-- 101 Ali    Male    50000
+```
+Order matters: object type → collection type → function. `BULK COLLECT INTO` fills the collection with many rows at once.
+
+**Task 9 – CalculateGPA / Task 10 – GetClassification**
+```sql
+CREATE TABLE Student (studID NUMBER PRIMARY KEY, fname VARCHAR2(50), gender CHAR(1));
+CREATE TABLE Stud_Grade (studID NUMBER REFERENCES Student(studID), courseNo VARCHAR2(10),
+                         CourseTitle VARCHAR2(50), CrHr NUMBER, Grade NUMBER(3,2));
+INSERT INTO Student VALUES (1, 'Ali', 'M');
+INSERT INTO Student VALUES (2, 'Sara', 'F');
+INSERT INTO Stud_Grade VALUES (1, 'CSC316', 'ADB', 3, 4.0);
+INSERT INTO Stud_Grade VALUES (1, 'CSC354', 'ML', 3, 3.0);
+INSERT INTO Stud_Grade VALUES (1, 'CSC301', 'Networks', 4, 2.5);
+INSERT INTO Stud_Grade VALUES (2, 'CSC316', 'ADB', 3, 3.5);
+INSERT INTO Stud_Grade VALUES (2, 'CSC354', 'ML', 3, 3.0);
+COMMIT;
+
+CREATE OR REPLACE FUNCTION CalculateGPA (p_id IN NUMBER) RETURN NUMBER IS
+  v_gpa NUMBER;
+BEGIN
+  SELECT SUM(CrHr * Grade) / SUM(CrHr) INTO v_gpa FROM Stud_Grade WHERE studID = p_id;
+  RETURN ROUND(v_gpa, 2);
+END;
+/
+SELECT CalculateGPA(1), CalculateGPA(2) FROM dual;   -- 3.1 | 3.25
+-- student 1: (3*4 + 3*3 + 4*2.5) / 10 = 31/10 = 3.10 ; student 2: (10.5 + 9)/6 = 3.25
+
+CREATE OR REPLACE FUNCTION GetClassification (p_gpa IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  IF    p_gpa >= 3.50 THEN RETURN 'Excellent';
+  ELSIF p_gpa >= 3.00 THEN RETURN 'Very Good';
+  ELSIF p_gpa >= 2.50 THEN RETURN 'Good';
+  ELSIF p_gpa >= 2.00 THEN RETURN 'Satisfactory';
+  ELSE RETURN 'Probation';
+  END IF;
+END;
+/
+SELECT GetClassification(CalculateGPA(1)) FROM dual;  -- Very Good
+```
+(An aggregate over zero rows gives NULL with `SELECT ... INTO`, so no NO_DATA_FOUND here.)
+
+**Tasks 11–13 – Library**
+```sql
+CREATE TABLE Publisher (PublisherID NUMBER PRIMARY KEY, Publisher_Name VARCHAR2(100), City VARCHAR2(50));
+CREATE TABLE Book (ISBN VARCHAR2(20) PRIMARY KEY, BookTitle VARCHAR2(100), Unit_Price NUMBER(10,2),
+                   PublisherID NUMBER REFERENCES Publisher(PublisherID));
+CREATE TABLE Author (AuthorID NUMBER PRIMARY KEY, Fname VARCHAR2(50), Gender CHAR(1), Qualification VARCHAR2(100));
+CREATE TABLE Book_Author (ISBN VARCHAR2(20) REFERENCES Book(ISBN), AuthorID NUMBER REFERENCES Author(AuthorID), PublishDate DATE);
+
+CREATE OR REPLACE FUNCTION AverageBookPrice RETURN NUMBER IS
+  v_avg NUMBER;
+BEGIN
+  SELECT AVG(Unit_Price) INTO v_avg FROM Book;
+  RETURN v_avg;
+END;
+/
+SELECT AverageBookPrice() FROM dual;
+
+CREATE OR REPLACE FUNCTION AveragePriceByPublisher (p_pub IN NUMBER) RETURN NUMBER IS
+  v_avg NUMBER;
+BEGIN
+  SELECT AVG(Unit_Price) INTO v_avg FROM Book WHERE PublisherID = p_pub;
+  RETURN v_avg;
+END;
+/
+CREATE OR REPLACE FUNCTION TotalBooksByAuthor (p_author IN NUMBER) RETURN NUMBER IS
+  v_cnt NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_cnt FROM Book_Author WHERE AuthorID = p_author;
+  RETURN v_cnt;
+END;
+/
+-- Average price of books by MALE authors (manual example, Oracle version)
+CREATE OR REPLACE FUNCTION AvgPriceMaleAuthors RETURN NUMBER IS
+  v_avg NUMBER;
+BEGIN
+  SELECT AVG(b.Unit_Price) INTO v_avg
+  FROM Book b JOIN Book_Author ba ON b.ISBN = ba.ISBN
+              JOIN Author a ON ba.AuthorID = a.AuthorID
+  WHERE a.Gender = 'M';
+  RETURN v_avg;
+END;
+/
+```
+**Same thing in SQL Server and MySQL (in case they ask "write in SQL Server"):**
+```sql
+-- SQL Server scalar
+CREATE FUNCTION dbo.MaxOfTwo(@a INT, @b INT) RETURNS INT AS
+BEGIN  IF @a > @b RETURN @a;  RETURN @b;  END;
+SELECT dbo.MaxOfTwo(10, 25);                      -- schema prefix dbo. is REQUIRED when calling
+-- SQL Server inline table-valued
+CREATE FUNCTION dbo.GetEmployeeByID(@id INT) RETURNS TABLE AS
+RETURN ( SELECT * FROM Employee WHERE id = @id );
+SELECT * FROM dbo.GetEmployeeByID(11);
+-- SQL Server multi-statement table-valued
+CREATE FUNCTION dbo.GetEmployeeNames(@id INT) RETURNS @report TABLE (fname VARCHAR(50)) AS
+BEGIN  INSERT INTO @report SELECT fname FROM Employee WHERE id = @id;  RETURN;  END;
+-- MySQL
+DELIMITER $$
+CREATE FUNCTION NetPay(p_sal DECIMAL(10,2)) RETURNS DECIMAL(10,2) DETERMINISTIC
+BEGIN
+  DECLARE v_np DECIMAL(10,2);
+  IF p_sal < 150 THEN SET v_np = p_sal; ELSE SET v_np = p_sal - 0.10 * p_sal; END IF;
+  RETURN v_np;
+END$$
+DELIMITER ;
+```
+
+### 9.2 Stored procedures + exceptions (Lab 7)
+```sql
+CREATE OR REPLACE PROCEDURE proc_name (p_in IN NUMBER, p_out OUT NUMBER) AS
+  v_local NUMBER;
+BEGIN
+  -- statements
+  p_out := p_in * 2;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN ...      -- SELECT INTO found 0 rows
+  WHEN TOO_MANY_ROWS THEN ...      -- SELECT INTO found >1 rows
+  WHEN ZERO_DIVIDE THEN ...
+  WHEN DUP_VAL_ON_INDEX THEN ...   -- duplicate primary key / unique
+  WHEN OTHERS THEN RAISE;          -- never "WHEN OTHERS THEN NULL"
+END proc_name;
+/
+BEGIN proc_name(5, :x); END;       -- or with a declared variable:
+DECLARE v NUMBER; BEGIN proc_name(5, v); DBMS_OUTPUT.PUT_LINE(v); END;
+DROP PROCEDURE proc_name;
+```
+Parameter modes: **IN** (default, read-only), **OUT** (returns value), **IN OUT** (both). `%TYPE` copies a column's type: `p_gender IN patient.gender%TYPE`. `SQL%ROWCOUNT` = rows affected by the last DML; `SQL%FOUND` / `SQL%NOTFOUND`.
+
+Setup tables used below (from the manual):
+```sql
+CREATE TABLE patient (pat_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  fname VARCHAR2(50) NOT NULL, gender VARCHAR2(10), address VARCHAR2(100));
+CREATE TABLE doctor (doctor_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  doctor_name VARCHAR2(80) NOT NULL, specialty VARCHAR2(60));
+CREATE TABLE treatment (treatment_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  pat_id NUMBER NOT NULL REFERENCES patient(pat_id), doctor_id NUMBER REFERENCES doctor(doctor_id),
+  diagnosis VARCHAR2(80) NOT NULL, treatment_date DATE DEFAULT SYSDATE);
+CREATE TABLE employee (emp_id NUMBER PRIMARY KEY, emp_name VARCHAR2(80) NOT NULL,
+  gender VARCHAR2(10), salary NUMBER(10,2) NOT NULL);
+CREATE TABLE course (cno NUMBER PRIMARY KEY, ctitle VARCHAR2(100) NOT NULL, crhr NUMBER(2) NOT NULL);
+```
+Solved manual examples to remember: search malaria patients by gender/address (cursor FOR loop + DBMS_OUTPUT), raise pocket money ×1.5 if GPA > 3.75 (UPDATE + `SQL%ROWCOUNT`), add_employee rejecting salary > 100000, divide_numbers with `ZERO_DIVIDE`.
+
+Cursor FOR loop pattern (most common in procedures that "display" rows):
+```sql
+FOR r IN (SELECT pat_id, fname FROM patient WHERE gender = p_gender) LOOP
+  DBMS_OUTPUT.PUT_LINE('Patient ID: ' || r.pat_id || ', Name: ' || r.fname);
+END LOOP;
+```
+
+**Task Set 1 — solved**
+```sql
+-- 1. add_doctor with validation
+CREATE OR REPLACE PROCEDURE add_doctor (p_name IN doctor.doctor_name%TYPE,
+                                        p_spec IN doctor.specialty%TYPE) AS
+BEGIN
+  IF p_name IS NULL OR TRIM(p_name) IS NULL THEN       -- '' is NULL in Oracle
+    RAISE_APPLICATION_ERROR(-20020, 'Doctor name cannot be blank.');
+  END IF;
+  INSERT INTO doctor (doctor_name, specialty) VALUES (p_name, p_spec);
+  DBMS_OUTPUT.PUT_LINE('Doctor added: ' || p_name);
+END add_doctor;
+/
+BEGIN add_doctor('Dr. Amna', 'Cardiology'); END;   -- works
+BEGIN add_doctor('   ', 'ENT'); END;               -- ORA-20020: Doctor name cannot be blank.
+
+-- 2. Show a patient; error if not found
+CREATE OR REPLACE PROCEDURE show_patient (p_id IN patient.pat_id%TYPE) AS
+  v_name patient.fname%TYPE;
+  v_addr patient.address%TYPE;
+BEGIN
+  SELECT fname, address INTO v_name, v_addr FROM patient WHERE pat_id = p_id;
+  DBMS_OUTPUT.PUT_LINE('Name: ' || v_name || ', Address: ' || v_addr);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RAISE_APPLICATION_ERROR(-20021, 'Patient ' || p_id || ' does not exist.');
+END show_patient;
+/
+BEGIN show_patient(1); END;     -- Name: Ayesha Khan, Address: AA
+BEGIN show_patient(99); END;    -- ORA-20021: Patient 99 does not exist.
+
+-- 3. Count patients with a diagnosis
+CREATE OR REPLACE PROCEDURE count_diagnosis (p_diag IN treatment.diagnosis%TYPE) AS
+  v_cnt NUMBER;
+BEGIN
+  SELECT COUNT(DISTINCT pat_id) INTO v_cnt FROM treatment WHERE UPPER(diagnosis) = UPPER(p_diag);
+  DBMS_OUTPUT.PUT_LINE(p_diag || ': ' || v_cnt || ' patient(s)');
+END count_diagnosis;
+/
+BEGIN count_diagnosis('Malaria'); END;   -- Malaria: 2 patient(s)   (with the manual's sample data)
+
+-- 4. Increase salary by a percentage (0–20 only)
+CREATE OR REPLACE PROCEDURE increase_salary (p_emp_id IN employee.emp_id%TYPE, p_pct IN NUMBER) AS
+BEGIN
+  IF p_pct < 0 THEN
+    RAISE_APPLICATION_ERROR(-20022, 'Percentage cannot be negative.');
+  ELSIF p_pct > 20 THEN
+    RAISE_APPLICATION_ERROR(-20023, 'Increase cannot exceed 20%.');
+  END IF;
+  UPDATE employee SET salary = salary + salary * p_pct / 100 WHERE emp_id = p_emp_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    RAISE_APPLICATION_ERROR(-20024, 'Employee not found.');
+  END IF;
+END increase_salary;
+/
+BEGIN increase_salary(1, 10); END;   -- 85000 → 93500
+```
+(If the "prevent salary update" trigger from the manual is still enabled, task 4 will fail — `ALTER TRIGGER trg_prevent_salary_update DISABLE;`)
+
+### 9.3 Triggers (Lab 7)
+```sql
+CREATE OR REPLACE TRIGGER trg_name
+BEFORE | AFTER  INSERT OR UPDATE [OF col] OR DELETE  ON table_name
+FOR EACH ROW                      -- row-level (needed for :OLD/:NEW)
+[WHEN (NEW.col > 0)]              -- in WHEN clause: NO colon before NEW/OLD
+BEGIN
+  IF INSERTING THEN ... ELSIF UPDATING THEN ... ELSIF DELETING THEN ... END IF;
+  -- :NEW.col (insert/update), :OLD.col (update/delete)
+END;
+/
+ALTER TRIGGER trg_name DISABLE;   ALTER TRIGGER trg_name ENABLE;   DROP TRIGGER trg_name;
+SELECT trigger_name, table_name, status FROM user_triggers;
+```
+| | :OLD | :NEW |
+|---|---|---|
+| INSERT | NULL | new row |
+| UPDATE | row before | row after |
+| DELETE | deleted row | NULL |
+
+BEFORE triggers can change `:NEW` values (e.g. `:NEW.ename := UPPER(:NEW.ename);`) and validate; AFTER triggers are for audit/logging. Statement-level (no FOR EACH ROW) fires once per statement and can't use :OLD/:NEW. You can't `COMMIT` inside a trigger.
+
+**Task 2 — solved**
+```sql
+-- 5. No negative salary
+CREATE OR REPLACE TRIGGER trg_salary_nonnegative
+BEFORE INSERT OR UPDATE OF salary ON employee
+FOR EACH ROW
+BEGIN
+  IF :NEW.salary < 0 THEN
+    RAISE_APPLICATION_ERROR(-20030, 'Salary cannot be negative.');
+  END IF;
+END;
+/
+INSERT INTO employee VALUES (10, 'Test', 'Male', -500);   -- ORA-20030
+
+-- 6. Salary audit
+CREATE TABLE employee_audit (
+  audit_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  emp_id NUMBER, old_salary NUMBER(10,2), new_salary NUMBER(10,2),
+  change_date DATE, changed_by VARCHAR2(128));
+
+CREATE OR REPLACE TRIGGER trg_salary_audit
+AFTER UPDATE OF salary ON employee
+FOR EACH ROW
+WHEN (OLD.salary <> NEW.salary)
+BEGIN
+  INSERT INTO employee_audit (emp_id, old_salary, new_salary, change_date, changed_by)
+  VALUES (:OLD.emp_id, :OLD.salary, :NEW.salary, SYSDATE, USER);
+END;
+/
+UPDATE employee SET salary = 90000 WHERE emp_id = 1;
+SELECT * FROM employee_audit;      -- 1 | 85000 | 90000 | today | your schema name
+
+-- 7. Primary key of course cannot change
+CREATE OR REPLACE TRIGGER trg_course_pk_lock
+BEFORE UPDATE OF cno ON course
+FOR EACH ROW
+BEGIN
+  IF :OLD.cno <> :NEW.cno THEN
+    RAISE_APPLICATION_ERROR(-20031, 'Course number cannot be changed.');
+  END IF;
+END;
+/
+UPDATE course SET cno = 999 WHERE cno = 101;   -- ORA-20031
+
+-- 8. Patient audit before delete
+CREATE TABLE patient_audit (
+  audit_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  pat_id NUMBER, fname VARCHAR2(50), gender VARCHAR2(10), address VARCHAR2(100),
+  deleted_on DATE, deleted_by VARCHAR2(128));
+
+CREATE OR REPLACE TRIGGER trg_patient_delete_audit
+BEFORE DELETE ON patient
+FOR EACH ROW
+BEGIN
+  INSERT INTO patient_audit (pat_id, fname, gender, address, deleted_on, deleted_by)
+  VALUES (:OLD.pat_id, :OLD.fname, :OLD.gender, :OLD.address, SYSDATE, USER);
+END;
+/
+-- A patient that has treatment rows can't be deleted (ORA-02292 child record found):
+DELETE FROM treatment WHERE pat_id = 3;
+DELETE FROM patient WHERE pat_id = 3;
+SELECT * FROM patient_audit;
+
+-- 9. Credit hours must be 1–6
+CREATE OR REPLACE TRIGGER trg_course_crhr_range
+BEFORE INSERT OR UPDATE OF crhr ON course
+FOR EACH ROW
+BEGIN
+  IF :NEW.crhr NOT BETWEEN 1 AND 6 THEN
+    RAISE_APPLICATION_ERROR(-20032, 'Credit hours must be between 1 and 6.');
+  END IF;
+END;
+/
+UPDATE course SET crhr = 8 WHERE cno = 102;   -- ORA-20032
+```
+Course-credit audit (manual Example 9) and the compound trigger limiting deletes to 5 rows (Example 10) — know the structure:
+```sql
+CREATE OR REPLACE TRIGGER trg_limit_book_delete
+FOR DELETE ON books
+COMPOUND TRIGGER
+  g_count PLS_INTEGER := 0;
+  AFTER EACH ROW IS BEGIN g_count := g_count + 1; END AFTER EACH ROW;
+  AFTER STATEMENT IS BEGIN
+    IF g_count > 5 THEN RAISE_APPLICATION_ERROR(-20012, 'Cannot delete more than five books at once.'); END IF;
+  END AFTER STATEMENT;
+END trg_limit_book_delete;
+/
+```
+
+---
+
+## 10. Common mistakes (check before you submit)
+
+**MongoDB**
+- `$` missing on operators (`{cgpa: {gt: 3}}` ✗) or on field references in aggregation (`{$avg: "cgpa"}` ✗ → `"$cgpa"`).
+- Dotted field names not in quotes: `{address.area: "DHA"}` is a syntax error → `{"address.area": "DHA"}`.
+- Two conditions on the same field written as two keys (`{age:{$gt:20}, age:{$lt:30}}` — the second overwrites the first) → `{age:{$gt:20,$lt:30}}`.
+- `$size` with a range (`{$size: {$gt: 1}}` ✗) → use `"arr.1": {$exists: true}`.
+- `$all` vs `$in`: "both skills" = `$all`; "either" = `$in`.
+- `sort({age: "desc"})` ✗ → `sort({age: -1})`.
+- Number stored as string (`"100"`) won't match numeric comparisons.
+- `$count` stage gives one document; `countDocuments()` gives a number.
+- Paste the **output** (or screenshot) with every query — the manuals ask for "queries and screenshot of output".
+- In OneCompiler, the editor runs the whole script: put `insertMany` first, then each query wrapped in `printjson(...)` or `db.x.find().toArray()` so the output shows.
+
+**Oracle PL/SQL**
+- Missing `;` after `END IF`, `END LOOP`, `END`.
+- `ELSEIF` ✗ → `ELSIF`. `=` for assignment ✗ → `:=`.
+- `@param` (SQL Server style) in Oracle ✗.
+- `SELECT` inside PL/SQL without `INTO` ✗.
+- Running two `CREATE OR REPLACE` units at once in SQL Commands — run them one by one.
+- `WHEN` clause of a trigger uses `NEW.col` (no colon); the body uses `:NEW.col`.
+- Error codes must be −20000 to −20999.
+- "Warning: compiled with errors" → `SELECT * FROM user_errors;` fix and re-run.
+- `VARCHAR2(2)` gender column and then inserting `'Female'` → ORA-12899 value too large.
+- Forgetting `COMMIT;` after inserts (data disappears in a new session).
+
+---
+
+## 11. Practice paper (timed: 90 minutes) — with answers and expected output
+
+### Part A — MongoDB (load this first)
+```js
+use UniversityDB
+db.students.insertMany([
+ {_id:1,student_id:101,name:"Ali Khan",department:"CS",semester:6,cgpa:3.45,age:22,city:"Lahore",skills:["MongoDB","Python","SQL"],fee_status:"Paid",address:{area:"DHA",zip:54000}},
+ {_id:2,student_id:102,name:"Sara Ahmed",department:"CS",semester:6,cgpa:3.82,age:21,city:"Islamabad",skills:["Python","ML"],fee_status:"Paid",address:{area:"F-10"}},
+ {_id:3,student_id:103,name:"Usman Tariq",department:"SE",semester:4,cgpa:2.30,age:20,city:"Karachi",skills:["Java"],fee_status:"Unpaid",address:{area:"Clifton",zip:75600}},
+ {_id:4,student_id:104,name:"Ayesha Noor",department:"CS",semester:8,cgpa:2.40,age:23,city:"Lahore",skills:["MongoDB","Java","SQL"],fee_status:"Unpaid",address:{area:"Gulberg",zip:54660}},
+ {_id:5,student_id:105,name:"Hamza Ali",department:"AI",semester:2,cgpa:3.10,age:19,city:"Wah",skills:["Python"],fee_status:"Paid",address:{area:"Lalarukh"}},
+ {_id:6,student_id:106,name:"Fatima Zahra",department:"SE",semester:6,cgpa:3.65,age:22,city:"Islamabad",skills:["MongoDB","React"],fee_status:"Paid",address:{area:"G-11",zip:44000}},
+ {_id:7,student_id:107,name:"Bilal Hassan",department:"CS",semester:4,cgpa:1.95,age:21,city:"Rawalpindi",skills:[],fee_status:"Unpaid",address:{area:"Saddar"}},
+ {_id:8,student_id:108,name:"Zainab Raza",department:"AI",semester:6,cgpa:3.90,age:22,city:"Lahore",skills:["Python","ML","MongoDB"],fee_status:"Paid",address:{area:"DHA",zip:54000}}
+])
+```
+Try each one yourself first, then check. (Outputs below were checked by running the queries; projections show names only to keep them short.)
+
+| # | Question | Answer | Expected result |
+|---|---|---|---|
+| 1 | Students in CS | `db.students.find({department:"CS"},{_id:0,name:1})` | Ali Khan, Sara Ahmed, Ayesha Noor, Bilal Hassan (4) |
+| 2 | CGPA > 3.5 with name and cgpa | `find({cgpa:{$gt:3.5}},{_id:0,name:1,cgpa:1})` | Sara 3.82, Fatima 3.65, Zainab 3.9 |
+| 3 | Need counselling: CGPA < 2.5 and semester > 4 | `find({cgpa:{$lt:2.5},semester:{$gt:4}})` | Ayesha Noor |
+| 4 | Semester exactly 6 using `$eq` | `find({semester:{$eq:6}})` | Ali, Sara, Fatima, Zainab (4) |
+| 5 | CS **and** Paid; show id, name, dept, cgpa, fee | `find({department:"CS",fee_status:"Paid"},{_id:0,student_id:1,name:1,department:1,cgpa:1,fee_status:1})` | 101 Ali Khan 3.45, 102 Sara Ahmed 3.82 |
+| 6 | Lahore or Islamabad, age ≥ 22 | `find({city:{$in:["Lahore","Islamabad"]},age:{$gte:22}})` | Ali, Ayesha, Fatima, Zainab |
+| 7 | Skilled in both MongoDB and Python | `find({skills:{$all:["MongoDB","Python"]}})` | Ali Khan, Zainab Raza |
+| 8 | No MongoDB skill | `find({skills:{$ne:"MongoDB"}})` | Sara, Usman, Hamza, Bilal (empty array counts) |
+| 9 | Zip code exists | `find({"address.zip":{$exists:true}})` | Ali, Usman, Ayesha, Fatima, Zainab (5) |
+| 10 | At least two skills | `find({"skills.1":{$exists:true}})` | Ali, Sara, Ayesha, Fatima, Zainab (5) |
+| 11 | Name starts with A **or** ends with "a" | `find({$or:[{name:/^A/},{name:/a$/}]})` | Ali Khan, Ayesha Noor, Fatima Zahra, Zainab Raza |
+| 12 | Top 3 by CGPA | `find({},{_id:0,name:1,cgpa:1}).sort({cgpa:-1}).limit(3)` | Zainab 3.9, Sara 3.82, Fatima 3.65 |
+| 13 | Page 2 (3 per page) sorted by age then name | `find({},{_id:0,name:1,age:1}).sort({age:1,name:1}).skip(3).limit(3)` | Sara 21, Ali 22, Fatima 22 |
+| 14 | Students with no skills | `find({skills:{$size:0}})` | Bilal Hassan |
+| 15 | Neither in Lahore nor Paid | `find({$nor:[{city:"Lahore"},{fee_status:"Paid"}]})` | Usman Tariq, Bilal Hassan |
+| 16 | How many in semester 6 | `db.students.countDocuments({semester:6})` | 4 |
+| 17 | Student 107 moved to Islamabad | `updateOne({student_id:107},{$set:{city:"Islamabad"}})` | `matchedCount: 1, modifiedCount: 1` |
+| 18 | Add "Docker" to Ali's skills | `updateOne({name:"Ali Khan"},{$push:{skills:"Docker"}})` | Ali's skills now 4 items |
+| 19 | Delete unpaid students in semester 4 | `deleteMany({fee_status:"Unpaid",semester:4})` | `deletedCount: 2` (Usman, Bilal) — run this last |
+
+**Aggregation** (run on the original 8 documents)
+
+| # | Question | Pipeline | Expected result |
+|---|---|---|---|
+| A1 | Students and average CGPA per department | `[{$group:{_id:"$department",total:{$sum:1},avgCgpa:{$avg:"$cgpa"}}},{$sort:{_id:1}}]` | AI 2 / 3.5 · CS 4 / 2.905 · SE 2 / 2.975 |
+| A2 | Students per skill | `[{$unwind:"$skills"},{$group:{_id:"$skills",n:{$sum:1}}},{$sort:{n:-1,_id:1}}]` | MongoDB 4, Python 4, Java 2, ML 2, SQL 2, React 1 |
+| A3 | Semester 6: average age and names per city | `[{$match:{semester:6}},{$group:{_id:"$city",avgAge:{$avg:"$age"},names:{$push:"$name"}}},{$sort:{_id:1}}]` | Islamabad 21.5 [Sara, Fatima] · Lahore 22 [Ali, Zainab] |
+| A4 | Count paid students | `[{$match:{fee_status:"Paid"}},{$count:"paidStudents"}]` | `{ paidStudents: 5 }` |
+| A5 | Show name, cgpa and status (≥3.5 Excellent, ≥2.5 Good, else Probation) | `[{$project:{_id:0,name:1,cgpa:1,status:{$cond:[{$gte:["$cgpa",3.5]},"Excellent",{$cond:[{$gte:["$cgpa",2.5]},"Good","Probation"]}]}}}]` | Ali Good, Sara Excellent, Usman Probation, Ayesha Probation, Hamza Good, Fatima Excellent, Bilal Probation, Zainab Excellent |
+| A6 | Skills per semester | `[{$unwind:"$skills"},{$group:{_id:"$semester",skills:{$addToSet:"$skills"}}},{$sort:{_id:1}}]` | 2: [Python] · 4: [Java] · 6: [MongoDB, Python, SQL, ML, React] · 8: [MongoDB, Java, SQL] (order inside the set may differ) |
+| A7 | Highest and lowest CGPA per department | `[{$group:{_id:"$department",maxC:{$max:"$cgpa"},minC:{$min:"$cgpa"}}},{$sort:{maxC:-1}}]` | AI 3.9/3.1 · CS 3.82/1.95 · SE 3.65/2.3 |
+| A8 | Departments with average CGPA > 3 (HAVING) | `[{$group:{_id:"$department",avgCgpa:{$avg:"$cgpa"}}},{$match:{avgCgpa:{$gt:3}}}]` | AI 3.5 only |
+| A9 | 3 students with most skills | `[{$project:{_id:0,name:1,numSkills:{$size:"$skills"}}},{$sort:{numSkills:-1,name:1}},{$limit:3}]` | Ali Khan 3, Ayesha Noor 3, Zainab Raza 3 |
+
+**Indexing** (short answers)
+1. Index for "find student by name" → `db.students.createIndex({name:1})`.
+2. Query `find({department:"CS"}).sort({cgpa:-1})` → `createIndex({department:1, cgpa:-1})` (equality then sort).
+3. Show the index is used → `.explain("executionStats")` → stage `IXSCAN`, `totalDocsExamined` = 4 for CS instead of 8 (COLLSCAN).
+4. Make `student_id` unique → `createIndex({student_id:1},{unique:true})`; inserting a duplicate gives `E11000 duplicate key error`.
+
+### Part B — Oracle APEX
+1. Create `Product(pid NUMBER PRIMARY KEY, pname VARCHAR2(40), category VARCHAR2(20), price NUMBER(10,2), qty NUMBER)` and insert 5 rows. Show products priced between 500 and 2000, distinct categories, and `pname || ' (' || category || ')'`.
+2. Write a function `Discount(p_price)` returning price after 15% off if price > 1000, else 5% off. → `Discount(2000)` = 1700, `Discount(800)` = 760.
+3. Write a function `StockValue(p_pid)` that returns `price*qty` for that product (NULL if not found).
+4. Write a procedure `restock(p_pid, p_add)` that adds to qty; raise −20040 if `p_add <= 0`, −20041 if the product doesn't exist.
+5. Trigger: price can never be reduced by more than 50% in one update.
+6. Trigger: log every delete from Product into `product_log(pid, pname, deleted_on, deleted_by)`.
+
+**Answers**
+```sql
+CREATE TABLE Product (pid NUMBER PRIMARY KEY, pname VARCHAR2(40), category VARCHAR2(20), price NUMBER(10,2), qty NUMBER);
+INSERT INTO Product VALUES (1,'Mouse','Accessories',800,50);
+INSERT INTO Product VALUES (2,'Keyboard','Accessories',1500,30);
+INSERT INTO Product VALUES (3,'Monitor','Display',30000,5);
+INSERT INTO Product VALUES (4,'USB Cable','Accessories',300,100);
+INSERT INTO Product VALUES (5,'Webcam','Camera',4500,10);
+COMMIT;
+SELECT * FROM Product WHERE price BETWEEN 500 AND 2000;          -- Mouse, Keyboard
+SELECT DISTINCT category FROM Product;                           -- Accessories, Display, Camera
+SELECT pname || ' (' || category || ')' AS label FROM Product;   -- Mouse (Accessories) ...
+
+CREATE OR REPLACE FUNCTION Discount (p_price IN NUMBER) RETURN NUMBER IS
+BEGIN
+  IF p_price > 1000 THEN RETURN p_price * 0.85; ELSE RETURN p_price * 0.95; END IF;
+END;
+/
+SELECT Discount(2000), Discount(800) FROM dual;    -- 1700 | 760
+
+CREATE OR REPLACE FUNCTION StockValue (p_pid IN NUMBER) RETURN NUMBER IS
+  v NUMBER;
+BEGIN
+  SELECT price * qty INTO v FROM Product WHERE pid = p_pid;
+  RETURN v;
+EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;
+END;
+/
+SELECT pname, StockValue(pid) FROM Product;        -- Mouse 40000, Keyboard 45000, Monitor 150000, USB 30000, Webcam 45000
+
+CREATE OR REPLACE PROCEDURE restock (p_pid IN NUMBER, p_add IN NUMBER) AS
+BEGIN
+  IF p_add <= 0 THEN RAISE_APPLICATION_ERROR(-20040, 'Quantity to add must be positive.'); END IF;
+  UPDATE Product SET qty = qty + p_add WHERE pid = p_pid;
+  IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20041, 'Product not found.'); END IF;
+END;
+/
+BEGIN restock(1, 20); END;    -- Mouse qty 50 → 70
+
+CREATE OR REPLACE TRIGGER trg_price_drop_limit
+BEFORE UPDATE OF price ON Product
+FOR EACH ROW
+BEGIN
+  IF :NEW.price < :OLD.price * 0.5 THEN
+    RAISE_APPLICATION_ERROR(-20042, 'Price cannot drop more than 50% at once.');
+  END IF;
+END;
+/
+UPDATE Product SET price = 10000 WHERE pid = 3;   -- 30000 → 10000 is a 67% drop → ORA-20042
+
+CREATE TABLE product_log (pid NUMBER, pname VARCHAR2(40), deleted_on DATE, deleted_by VARCHAR2(128));
+CREATE OR REPLACE TRIGGER trg_product_delete_log
+AFTER DELETE ON Product
+FOR EACH ROW
+BEGIN
+  INSERT INTO product_log VALUES (:OLD.pid, :OLD.pname, SYSDATE, USER);
+END;
+/
+DELETE FROM Product WHERE pid = 4;
+SELECT * FROM product_log;    -- 4 | USB Cable | today | your schema
+```
+
+---
+
+## 12. Night-before checklist
+- [ ] Can you write `find` with `$and/$or`, `$in`, `$all`, regex, dot notation, projection, sort/skip/limit **without looking**?
+- [ ] Can you write a 3-stage pipeline (`$match` → `$unwind` → `$group` → `$sort`) and `$addFields` with `$cond`?
+- [ ] Can you create single, compound, unique, text, TTL, sparse indexes and read `explain()` (IXSCAN vs COLLSCAN)?
+- [ ] Can you decide embed vs reference and justify in 2 lines?
+- [ ] Oracle: CREATE/INSERT/UPDATE/DELETE, `||`, DESC, DISTINCT, q'[...]', IN, BETWEEN.
+- [ ] Scalar function with IF/ELSIF; function with `SELECT INTO` + `NO_DATA_FOUND`; table function with TYPE + TABLE().
+- [ ] Procedure with validation + `RAISE_APPLICATION_ERROR` + `SQL%ROWCOUNT`; call it with `BEGIN ... END;`.
+- [ ] Row trigger with `:OLD/:NEW` for validation and for audit.
+- [ ] Bring: student card; know how to start MongoDB (`net start MongoDB`) and log in to APEX on the lab PC.
+
+Sources: CSC316 syllabus v3.1 and lab manuals 1, 2, 3, 4, 5, 7 and 10 (shared Drive folder, Fall 2026); Lab 7 worked script (text-sql.txt).
