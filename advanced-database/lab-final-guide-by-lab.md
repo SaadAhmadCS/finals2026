@@ -524,7 +524,7 @@ db.createCollection("Orders", { validator: { $jsonSchema: {
 ```
 The manual's short version is `{"bsonType":"object","properties":{"order_id":{"bsonType":"int"},"customer":{"bsonType":"object"},"items":{"bsonType":"array"}}}`. Same idea.
 
-**Q6. Reverse engineering.** Save the Q2 document as `orders_sample.json` → new MongoDB model → Reverse-Engineering → JSON file. What Hackolade shows: a collection named `orders_sample` (rename it `Orders`), `customer` and `address` as **object**, `items` as **array** of objects, and `order_date` as **string** (because JSON has no date type, so change it to **date** by hand).
+**Q6. Reverse engineering.** Save the Q2 document as `orders_sample.json` → new MongoDB model → Reverse-Engineering → JSON file. What Hackolade shows: a collection named `orders_sample` (rename it `Orders`), `customer` and `address` as **object**, `items` as **array** of objects, and `order_date` as **string** (because JSON has no date type, so change it to **date** by hand). Also change ids and quantity to **int32** and tick Required. The manual's own point: if the sample customer had no `phone`, Hackolade won't create a `phone` field, because one sample can't show every field.
 
 ### 4. Scenario 2 (hospital), Tasks 1–8 — full answers
 These follow the teacher's own solution manual (the Lab 13 PDF).
@@ -532,7 +532,7 @@ These follow the teacher's own solution manual (the Lab 13 PDF).
 | Task | Answer | Why |
 |---|---|---|
 | 1 Patients + appointments | `appointments` **array inside** each patient | read together with the patient; each appointment carries its doctor and department |
-| 2 Doctor schedules | `schedule` = **array of objects** `{day, start_time, end_time}` in `doctors` | several days, each with its own times; small and fixed in size |
+| 2 Doctor schedules | `schedule` = **array of objects** `{day, start_time, end_time}` in `doctors` | several days, each with its own times; a single nested object would need fixed keys like `monday` and can't hold two shifts on one day |
 | 3 Prescriptions | **separate** `prescriptions` collection with `patient_id`; `medicines` array **embedded** inside each prescription | prescriptions keep piling up; medicines are always read with their prescription |
 | 4 Lab reports | **separate** `lab_reports` collection referencing `patient_id` | many per patient, read on their own |
 | 5 Billing | **separate** `bills` collection referencing patient; `charges` and `payments` arrays **inside** each bill | a payment belongs to exactly one bill; bills grow without limit |
@@ -557,16 +557,16 @@ db.doctors.insertOne({ doctor_id: 11, name: "Dr. Hamid", department_id: 1,
 db.prescriptions.insertOne({ prescription_id: 9001, patient_id: 1, appointment_id: 501, doctor_id: 11, issued_on: ISODate("2026-12-20"),
   medicines: [ { medicine_name: "Paracetamol", dosage: "500 mg twice a day", quantity: 10, days: 5 } ] })
 // Task 4
-db.lab_reports.insertOne({ report_id: 7001, patient_id: 1, test_type: "CBC", test_date: ISODate("2026-12-20"), ordered_by: 11,
-  results: [ { parameter: "Hemoglobin", value: 12.1, unit: "g/dL", reference_range: { min: 12, max: 16 } } ] })
+db.lab_reports.insertOne({ report_id: 7001, patient_id: 1, test_type: "CBC", test_date: ISODate("2026-12-20"), ordered_by: 11, status: "completed",
+  results: [ { parameter: "Hemoglobin", value: 13.4, unit: "g/dL", reference_range: { low: 12.0, high: 16.0 }, flagged: false } ] })
 // Task 5
-db.bills.insertOne({ bill_id: 3001, patient_id: 1, status: "partial",
+db.bills.insertOne({ bill_id: 3001, patient_id: 1, bill_date: ISODate("2026-12-20"), total_amount: 2300, status: "partial",
   charges:  [ { description: "Consultation", amount: 1500 }, { description: "CBC test", amount: 800 } ],
   payments: [ { payment_id: 1, paid_on: ISODate("2026-12-20"), amount: 1500, method: "cash" } ] })
 // Task 6
-db.departments.insertOne({ department_id: 1, name: "General Medicine", doctor_ids: [11, 13] })
+db.departments.insertOne({ department_id: 1, name: "General Medicine", head_doctor_id: 11, location: "Block A", doctor_ids: [11, 13] })
 ```
-**Task 7.** Make `hospital_export.json` with one patient that has `appointments`, `prescriptions` (with `medicines` inside), `lab_reports` and `billing: { bills: [ { payments: [...] } ] }`, then reverse-engineer it. Hackolade detects: `appointments`, `prescriptions`, `lab_reports` = arrays of objects; `prescriptions.medicines` = array inside array; `billing` = object; `billing.bills` = array; `billing.bills.payments` = array. Dates come in as strings → change to date; ids → int32.
+**Task 7.** Make `hospital_export.json` with one patient that has `appointments`, `prescriptions` (with `medicines` inside), `lab_reports` and `billing: { bills: [ { payments: [...] } ] }`, then reverse-engineer it. Hackolade detects: `appointments`, `prescriptions`, `lab_reports` = arrays of objects; `prescriptions.medicines` = array inside each array item; `lab_reports.result` = nested object (if the export gives one result object); `billing` = object; `billing.bills` = array; `billing.bills.payments` = array. Dates come in as strings → change to date; ids → int32.
 
 **Task 8.** Validator for prescriptions and how to test it:
 ```js
@@ -583,6 +583,15 @@ db.prescriptions.insertOne({ prescription_id: 1, patient_id: 1, medicines: [ { m
 db.prescriptions.insertOne({ prescription_id: 2, patient_id: 1, medicines: [ { medicine_name: "ORS", quantity: 0 } ] })   // MongoServerError: Document failed validation (quantity < 1)
 db.prescriptions.insertOne({ prescription_id: 3, medicines: [] })                                                          // rejected: patient_id missing
 ```
+The solution manual's five test cases, worth copying as your answer:
+
+| Test document | Result | Why |
+|---|---|---|
+| all required fields and one medicine | accepted | everything matches |
+| `patient_id` missing | rejected | required field missing |
+| a medicine with `quantity: 0` | rejected | below `minimum: 1` |
+| `medicines: "Paracetamol"` (a string) | rejected | must be an array |
+| a medicine without `medicine_name` | rejected | required field inside the embedded object |
 
 ### 5. How the exam could change it
 - Same steps on another domain: **library** (members, books, loans), **university** (students, courses, enrollments), **blog** (users, posts, comments), **hotel** (guests, rooms, bookings). Use the same recipe: the thing you read most becomes the collection; small child tables become nested objects/arrays; big or shared tables stay separate with an id.
