@@ -15,7 +15,8 @@ Every number in this file is checked by a script: [`verify/verify_exam_guide.py`
 5. [Study plan](#5-study-plan)
 6. [Last-night revision page](#6-last-night-revision-page)
 7. [Practice questions with answers](#7-practice-questions-with-answers)
-8. [What this guide could not check](#8-what-this-guide-could-not-check)
+8. [Easy, medium and hard questions by topic](#8-easy-medium-and-hard-questions-by-topic)
+9. [What this guide could not check](#9-what-this-guide-could-not-check)
 
 ---
 
@@ -70,6 +71,8 @@ Two lessons from this table:
 | 11 | [Cramer's rule and determinant properties](#t11-cramers-rule-and-determinant-properties) | Lectures 10–12 | If time | Low |
 
 If you only have a few hours: topics 1, 2, 3, 4, 5, in that order. Topics 1–5 are roughly three-quarters of the likely marks.
+
+**Aiming for full marks:** each long question will likely mix easy, medium and hard parts. Section 8 has an easy, a medium and a hard (tricky) question for every major topic, with the trap in each hard one explained.
 
 ---
 
@@ -656,7 +659,7 @@ The finals date sheet was not out on 22 Dec 2026. Use the plan that fits the day
 | 1 | Section 2 skills + T4 (REF, rank, systems). Then the midterm Q2 in [file 06](06-practice-and-past-papers.md) on paper with a timer. | T3 (minors to inverse). Midterm Q1 in file 06 on paper. Mark both against the solutions. |
 | 2 | T5 span/independence/basis. Then PP05 Q1, 2, 6, 7, 8, 10 yourself; check with [file 08](08-problem-sheets-pp05-pp07.md). | T9 subspaces and T8 kernel/range. Practice 5, 8, 9 at the end of this file. |
 | 3 | T2 linear transformations. Then PP06 Q1–Q4 yourself; check with file 08. | T1 eigenvalues. Then PP07 Q2, Q3, Q5 yourself; check with file 08. |
-| 4 | T6 Cayley–Hamilton and T7 diagonalization. Practice 6 and 7. | All practice questions in section 7 you got wrong. Then the 50 true/false in file 06 Part B. |
+| 4 | T6 Cayley–Hamilton and T7 diagonalization. Practice 6 and 7. | All **hard (tricky)** questions in section 8, then anything in section 7 you got wrong. Then the 50 true/false in file 06 Part B. |
 | 5 | The **mock final** in [file 06, Part D](06-practice-and-past-papers.md#part-d-mock-final-paper): 120 minutes, closed book. | Mark it. Redo every part you lost marks on. Read section 4 (definitions) and section 6 before you sleep. |
 
 **3 days instead of 5:** Day 1 = days 1 and 2 above (skip T9). Day 2 = day 3 plus T6. Day 3 = mock final in the morning, mistakes and section 6 at night.
@@ -776,9 +779,191 @@ Do these on paper first. Answers are under each topic's questions.
 
 More practice: 30 problems in [file 06, Part C](06-practice-and-past-papers.md#part-c-30-practice-problems-by-type) and the [mock final](06-practice-and-past-papers.md#part-d-mock-final-paper).
 
+## 8. Easy, medium and hard questions by topic
+
+Teachers set papers so that marks spread students out: **easy** parts that every prepared student gets, **medium** parts that average students get, and **hard or tricky** parts that only toppers get. To score full marks you need all three. The easy and medium parts are most of the paper, so secure them first. Then practise the hard ones, because each one hides a trap that is easy to spot once you have seen it.
+
+For every hard question below, **"The trap"** says what most students get wrong, and **"How a topper spots it"** says the habit that catches it.
+
+Try each question on paper before reading the answer.
+
+### Eigenvalues and eigenvectors (T1)
+
+**Easy.** Find the eigenvalues of $A = \begin{bmatrix}3&5&1\\0&-2&4\\0&0&7\end{bmatrix}$.
+
+> $A$ is upper triangular, so its eigenvalues are the diagonal entries: $3,\ -2,\ 7$. (No determinant needed: $\det(\lambda I - A) = (\lambda-3)(\lambda+2)(\lambda-7)$.)
+
+**Medium.** Find the eigenvalues and eigenvectors of $A = \begin{bmatrix}2&2\\1&3\end{bmatrix}$.
+
+> $\det(\lambda I - A) = (\lambda-2)(\lambda-3) - 2 = \lambda^2 - 5\lambda + 4 = (\lambda-1)(\lambda-4)$.
+> $\lambda = 4$: $4I - A = \begin{bmatrix}2&-2\\-1&1\end{bmatrix}$ → $x_1 = x_2$ → $(1,1)$.
+> $\lambda = 1$: $I - A = \begin{bmatrix}-1&-2\\-1&-2\end{bmatrix}$ → $x_1 = -2x_2$ → $(-2,1)$.
+> Check: $A(1,1) = (4,4)$ ✓, $A(-2,1) = (-2,1)$ ✓.
+
+**Hard (tricky).** A $3\times3$ matrix $A$ has eigenvalues $1, 2, 4$. Find (a) $\det A$ and $\operatorname{tr}A$, (b) the eigenvalues of $A^{-1}$ and of $A^2 - 3A + I$, (c) $\det(A^2 - 3A + I)$. (d) Is $A - 2I$ invertible?
+
+> (a) $\det A = 1\cdot2\cdot4 = 8$, $\operatorname{tr}A = 1+2+4 = 7$.
+> (b) If $A\mathbf x = \lambda\mathbf x$ then $A^{-1}\mathbf x = \tfrac1\lambda\mathbf x$ and $(A^2 - 3A + I)\mathbf x = (\lambda^2 - 3\lambda + 1)\mathbf x$.
+> $A^{-1}$: $1,\ \tfrac12,\ \tfrac14$. $\ A^2 - 3A + I$: $1-3+1 = -1$, $4-6+1 = -1$, $16-12+1 = 5$, so $-1,\ -1,\ 5$.
+> (c) The determinant is the product of the eigenvalues: $(-1)(-1)(5) = 5$.
+> (d) **No.** $2$ is an eigenvalue of $A$, so $0$ is an eigenvalue of $A - 2I$, so $\det(A - 2I) = 0$.
+
+**The trap:** students try to find $A$ itself. You can't, and you don't need to. **How a topper spots it:** whenever a question gives eigenvalues but no matrix, the answer comes from the rules "same eigenvector, apply the same formula to $\lambda$", "det = product", "trace = sum".
+
+**Second trap to know:** $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ gives $\lambda^2 + 1 = 0$, which has **no real eigenvalues**. Write "no real eigenvalues" rather than forcing an answer. (It is a 90° rotation: no direction stays the same.)
+
+### Linear transformations (T2)
+
+**Easy.** $T(x,y) = (3x,\ x - y)$. Write its standard matrix and find $T(2,5)$.
+
+> $A = \begin{bmatrix}3&0\\1&-1\end{bmatrix}$, $T(2,5) = (6,\ 2-5) = (6,-3)$.
+
+**Medium.** (a) Is $T(x,y) = (x+y,\ xy)$ linear? (b) For $T(x,y,z) = (x+y,\ y+z)$, find all pre-images of $(1,2)$.
+
+> (a) **Not linear.** Counterexample: $T(2(1,1)) = T(2,2) = (4,4)$, but $2T(1,1) = 2(2,1) = (4,2)$. They differ.
+> (b) $x + y = 1$, $y + z = 2$. Let $y = t$: $x = 1 - t$, $z = 2 - t$. Pre-images: $(1-t,\ t,\ 2-t)$ for every $t$, infinitely many (a whole line).
+
+**Hard (tricky).** $T:\mathbb R^2\to\mathbb R^2$ is linear with $T(1,1) = (3,1)$ and $T(1,-1) = (1,3)$. Find $T(4,2)$ and the standard matrix of $T$.
+
+> Write $(4,2) = a(1,1) + b(1,-1)$: $a + b = 4$, $a - b = 2$, so $a = 3$, $b = 1$.
+> By linearity, $T(4,2) = 3T(1,1) + 1\cdot T(1,-1) = 3(3,1) + (1,3) = (10,6)$.
+> For the standard matrix you need $T(1,0)$ and $T(0,1)$: $(1,0) = \tfrac12(1,1) + \tfrac12(1,-1)$, so $T(1,0) = \tfrac12(3,1) + \tfrac12(1,3) = (2,2)$. $\ (0,1) = \tfrac12(1,1) - \tfrac12(1,-1)$, so $T(0,1) = \tfrac12(3,1) - \tfrac12(1,3) = (1,-1)$.
+> $$A = \begin{bmatrix}2&1\\2&-1\end{bmatrix}.$$ Check: $A(4,2) = (8+2,\ 8-2) = (10,6)$ ✓, $A(1,1) = (3,1)$ ✓.
+
+**The trap:** putting $(3,1)$ and $(1,3)$ straight in as the columns. Columns are the images of $(1,0)$ and $(0,1)$ only. **How a topper spots it:** the inputs given are not $(1,0)$ and $(0,1)$, so first write the input you want as a combination of the given inputs.
+
+**Second trap:** $T(x,y) = (x,\ |y|)$ looks linear but is not: $T(-1\cdot(0,1)) = (0,1)$ while $-T(0,1) = (0,-1)$. Absolute values, squares, products of variables and added constants all break linearity.
+
+### Determinant, adjoint, inverse (T3)
+
+**Easy.** Find $\det A$ and $A^{-1}$ for $A = \begin{bmatrix}2&3\\1&4\end{bmatrix}$.
+
+> $\det A = 8 - 3 = 5$. $A^{-1} = \frac15\begin{bmatrix}4&-3\\-1&2\end{bmatrix}$ (swap the diagonal, change the sign of the other two, divide by det).
+
+**Medium.** Evaluate $\begin{vmatrix}1&0&2&0\\3&1&0&0\\0&0&1&0\\2&0&4&5\end{vmatrix}$.
+
+> Column 4 has only one non-zero entry, the $5$ in position $(4,4)$ (sign $+$). So $\det = 5\begin{vmatrix}1&0&2\\3&1&0\\0&0&1\end{vmatrix}$. Expand that along row 3: $1\cdot\begin{vmatrix}1&0\\3&1\end{vmatrix} = 1$. Answer: $\det = 5\cdot1 = 5$.
+
+**Hard (tricky).** $A$ is $3\times3$ with $\det A = -2$. Find $\det(2A)$, $\det(A^{-1})$, $\det(\operatorname{adj}A)$ and $\det(3A^TA^{-1})$.
+
+> $\det(2A) = 2^3\det A = -16$. $\ \det(A^{-1}) = \tfrac1{-2} = -\tfrac12$. $\ \det(\operatorname{adj}A) = (\det A)^{n-1} = (-2)^2 = 4$.
+> $\det(3A^TA^{-1}) = 3^3\cdot\det A^T\cdot\det A^{-1} = 27\cdot(-2)\cdot(-\tfrac12) = 27$.
+
+**The trap:** writing $\det(2A) = 2\det A = -4$. Multiplying the whole matrix by 2 multiplies **every row** by 2, so the determinant gets $2\times2\times2$. **How a topper spots it:** a number in front of a whole matrix always becomes (number)$^n$, where $n$ is the size.
+
+### Systems, REF and rank (T4)
+
+**Easy.** Solve $x + y = 5$, $2x - y = 1$.
+
+> Add the equations: $3x = 6$, $x = 2$, then $y = 3$. Check: $4 - 3 = 1$ ✓.
+
+**Medium.** A system reduces to $\left[\begin{array}{ccc|c}1&2&3&4\\0&1&2&5\\0&0&0&c\end{array}\right]$. How many solutions are there when $c = 0$ and when $c = 3$?
+
+> $c = 3$: the last row says $0 = 3$, so **no solution** (inconsistent).
+> $c = 0$: consistent, 2 pivots but 3 unknowns, so one free variable and **infinitely many** solutions.
+
+**Hard (tricky).** For which $k$ does the system $x + y + kz = 0$, $x + ky + z = 0$, $kx + y + z = 0$ have non-trivial solutions?
+
+> It is homogeneous with a square coefficient matrix, so it has non-trivial solutions exactly when $\det = 0$.
+> $$\begin{vmatrix}1&1&k\\1&k&1\\k&1&1\end{vmatrix} = 1(k-1) - 1(1-k) + k(1-k^2) = 2(k-1) - k(k-1)(k+1) = -(k-1)^2(k+2).$$
+> So $\det = 0$ when **$k = 1$ or $k = -2$**. For any other $k$ only the trivial solution exists.
+
+**The traps:** (1) answering "for some $k$ there is no solution". A homogeneous system **always** has the trivial solution, so it is never inconsistent. (2) Expanding and getting a cubic you cannot solve. **How a topper spots it:** take out the common factor $(k-1)$ before multiplying out, and always test the obvious values ($k = 1$ makes all rows equal).
+
+### Span, independence, basis (T5)
+
+**Easy.** Is $\{(1,2),\ (3,6)\}$ a basis of $\mathbb R^2$?
+
+> **No.** $(3,6) = 3(1,2)$, so the set is dependent and only spans a line.
+
+**Medium.** Is $\{1 + x,\ 2x + x^2,\ 1 - x^2\}$ a basis of $P_2$?
+
+> Coefficient columns (constant, $x$, $x^2$): $(1,1,0)$, $(0,2,1)$, $(1,0,-1)$.
+> $\det\begin{bmatrix}1&0&1\\1&2&0\\0&1&-1\end{bmatrix} = 1(-2-0) - 0 + 1(1-0) = -1 \ne 0$. Independent, 3 vectors in a 3-dimensional space: **basis**.
+
+**Hard (tricky).** For which real $k$ is $\{(1,k,0),\ (0,1,k),\ (k,0,1)\}$ a basis of $\mathbb R^3$?
+
+> Columns: $\det\begin{bmatrix}1&0&k\\k&1&0\\0&k&1\end{bmatrix} = 1(1 - 0) - 0 + k(k^2 - 0) = 1 + k^3$.
+> Basis $\iff 1 + k^3 \ne 0 \iff k \ne -1$. ($1 + k^3 = (k+1)(k^2 - k + 1)$, and $k^2 - k + 1$ has no real roots.)
+> So it is a basis for **every real $k$ except $k = -1$**.
+
+**The trap:** stopping at "$k^3 = -1$" without the real answer, or listing complex roots. **How a topper spots it:** the question says "real $k$", so solve only over the reals, and factor $1 + k^3$ to prove nothing else works.
+
+**Second trap:** "Are these 4 vectors in $\mathbb R^3$ independent?" Answer **no** immediately: more vectors than the dimension are always dependent. No calculation needed, but write the reason.
+
+### Cayley–Hamilton (T6)
+
+**Easy.** Write the characteristic equation of $A = \begin{bmatrix}3&1\\2&2\end{bmatrix}$ and state what Cayley–Hamilton says.
+
+> $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = \lambda^2 - 5\lambda + 4 = 0$. Cayley–Hamilton: $A^2 - 5A + 4I = O$.
+
+**Medium.** Use it to find $A^{-1}$.
+
+> $A^2 - 5A = -4I \Rightarrow A(A - 5I) = -4I \Rightarrow A^{-1} = \tfrac14(5I - A) = \tfrac14\begin{bmatrix}2&-1\\-2&3\end{bmatrix} = \begin{bmatrix}\tfrac12&-\tfrac14\\-\tfrac12&\tfrac34\end{bmatrix}$.
+
+**Hard (tricky).** Use Cayley–Hamilton to find $A^5$ without multiplying $A$ by itself five times.
+
+> $A^2 = 5A - 4I$.
+> $A^3 = 5A^2 - 4A = 5(5A - 4I) - 4A = 21A - 20I$.
+> $A^4 = 21A^2 - 20A = 21(5A - 4I) - 20A = 85A - 84I$.
+> $A^5 = 85A^2 - 84A = 85(5A - 4I) - 84A = 341A - 340I = \begin{bmatrix}683&341\\682&342\end{bmatrix}$.
+
+**The trap:** replacing $A^2$ once and then multiplying matrices anyway, which takes long and invites slips. **How a topper spots it:** every power reduces to "number × $A$ + number × $I$"; only the last line needs the actual matrix.
+
+### Diagonalization (T7)
+
+**Easy.** Is $\begin{bmatrix}1&2\\0&3\end{bmatrix}$ diagonalizable?
+
+> **Yes.** Triangular, eigenvalues $1$ and $3$ are distinct.
+
+**Medium.** Diagonalize $A = \begin{bmatrix}5&-2\\-2&2\end{bmatrix}$.
+
+> $\lambda^2 - 7\lambda + 6 = (\lambda-1)(\lambda-6)$.
+> $\lambda = 1$: $I - A = \begin{bmatrix}-4&2\\2&-1\end{bmatrix}$ → $x_2 = 2x_1$ → $(1,2)$.
+> $\lambda = 6$: $6I - A = \begin{bmatrix}1&2\\2&4\end{bmatrix}$ → $x_1 = -2x_2$ → $(-2,1)$.
+> $P = \begin{bmatrix}1&-2\\2&1\end{bmatrix}$, $D = \begin{bmatrix}1&0\\0&6\end{bmatrix}$. Check $AP = \begin{bmatrix}1&-12\\2&6\end{bmatrix} = PD$ ✓.
+
+**Hard (tricky).** Which of these is diagonalizable? $A = \begin{bmatrix}2&0&0\\1&2&0\\0&0&3\end{bmatrix}$, $\ B = \begin{bmatrix}2&0&0\\0&2&0\\1&0&3\end{bmatrix}$.
+
+> Both are triangular with eigenvalues $2, 2, 3$, so you must count eigenvectors for $\lambda = 2$.
+> $A$: $A - 2I = \begin{bmatrix}0&0&0\\1&0&0\\0&0&1\end{bmatrix}$ has rank 2, so only $3 - 2 = 1$ eigenvector for $\lambda = 2$. **Not diagonalizable.**
+> $B$: $B - 2I = \begin{bmatrix}0&0&0\\0&0&0\\1&0&1\end{bmatrix}$ has rank 1, so $3 - 1 = 2$ eigenvectors, $(0,1,0)$ and $(-1,0,1)$. With $(0,0,1)$ for $\lambda = 3$ that makes 3. **Diagonalizable.**
+
+**The trap:** "triangular, so diagonalizable" (wrong when an eigenvalue repeats), or "repeated eigenvalue, so not diagonalizable" (wrong for $B$). **How a topper spots it:** for each repeated eigenvalue, number of eigenvectors $= n - \operatorname{rank}(A - \lambda I)$. Compare it with how many times the eigenvalue repeats.
+
+### Kernel, range, rank–nullity (T8)
+
+**Easy.** $T(x,y) = (x, 0)$. Describe the kernel and the range.
+
+> Kernel: all $(0,y)$, the $y$-axis (nullity 1). Range: all $(x,0)$, the $x$-axis (rank 1). $1 + 1 = 2$ ✓.
+
+**Medium.** $A$ is a $4\times6$ matrix of rank 3. What is the nullity? How many free variables does $A\mathbf x = \mathbf 0$ have?
+
+> Nullity $= 6 - 3 = 3$ (columns minus rank), so **3 free variables**.
+
+**Hard (tricky).** (a) Can a linear $T:\mathbb R^4\to\mathbb R^2$ be one-to-one? (b) Can a linear $T:\mathbb R^2\to\mathbb R^3$ be onto? (c) $A$ is $5\times7$ and $A\mathbf x = \mathbf 0$ has 3 free variables. Does $A\mathbf x = \mathbf b$ have a solution for every $\mathbf b$ in $\mathbb R^5$?
+
+> (a) **No.** Rank $\le 2$, so nullity $\ge 4 - 2 = 2 > 0$; the kernel is not just $\{\mathbf 0\}$.
+> (b) **No.** Rank $\le 2 < 3$, so the range cannot be all of $\mathbb R^3$.
+> (c) Rank $= 7 - 3 = 4 < 5$, so the column space is not all of $\mathbb R^5$: **no**, some $\mathbf b$ have no solution.
+
+**The trap:** using rows in rank–nullity ($5 - 3 = 2$ in (c)). **How a topper spots it:** nullity counts free variables, and variables match **columns**, so rank + nullity = columns, every time.
+
+### Subspaces (T9)
+
+**Easy.** Is $\{(x,y): y = 3x\}$ a subspace of $\mathbb R^2$? **Yes**: a line through the origin (show the three conditions).
+
+**Medium.** Is $\{(x,y,z): x + y + z = 1\}$ a subspace? **No**: $(0,0,0)$ gives $0 \ne 1$.
+
+**Hard (tricky).** Is $W = \{(x,y): xy = 0\}$ (the two axes) a subspace of $\mathbb R^2$?
+
+> It contains $\mathbf 0$, and $c(x,y)$ still has $(cx)(cy) = c^2xy = 0$, so it passes two tests. But $(1,0)$ and $(0,1)$ are in $W$ while $(1,0) + (0,1) = (1,1)$ has $1\cdot1 = 1 \ne 0$. **Not a subspace.**
+
+**The trap:** checking only the zero vector and scalar multiples. **How a topper spots it:** test all three conditions, and for addition pick two vectors from *different* parts of the set.
+
 ---
 
-## 8. What this guide could not check
+## 9. What this guide could not check
 
 - **The final's pattern and marks are not known.** No past final from this teacher was found. The ranking uses last year's midterm (the only past paper), the problem sheets PP05–PP07, the quiz topics and the lecture list.
 - **Problem sheets PP03 and PP04 were never seen** (no longer available in the WhatsApp group). They probably covered vector spaces and subspaces (topics between PP02 and PP05), so T9 may matter more than ranked here.

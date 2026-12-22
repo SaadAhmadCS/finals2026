@@ -253,4 +253,76 @@ check("P8 rank", N.rank(), 2)
 
 check("P9c", (Matrix([[1, 0], [0, 0]]) + Matrix([[0, 0], [0, 1]])).det(), 1)
 
+# ---------- Section 8: easy / medium / hard ----------
+k = symbols('k')
+assert Matrix([[3, 5, 1], [0, -2, 4], [0, 0, 7]]).eigenvals() == {3: 1, -2: 1, 7: 1}; count += 1
+EM = Matrix([[2, 2], [1, 3]])
+check("8 T1 med cp", cp(EM), expand((lam - 1) * (lam - 4)))
+eig("8 T1 med v4", EM, [1, 1], 4)
+eig("8 T1 med v1", EM, [-2, 1], 1)
+# hard: eigenvalues 1, 2, 4 -> use a diagonal example (any similar matrix gives the same numbers)
+Hm = diag(1, 2, 4)
+check("8 T1 hard det", Hm.det(), 8)
+check("8 T1 hard tr", Hm.trace(), 7)
+assert (Hm.inv()).eigenvals() == {1: 1, R(1, 2): 1, R(1, 4): 1}; count += 1
+Q = Hm**2 - 3 * Hm + eye(3)
+assert Q.eigenvals() == {-1: 2, 5: 1}; count += 1
+check("8 T1 hard detQ", Q.det(), 5)
+check("8 T1 hard A-2I", (Hm - 2 * eye(3)).det(), 0)
+check("8 T1 rotation", cp(Matrix([[0, -1], [1, 0]])), lam**2 + 1)
+
+check("8 T2 easy", Matrix([[3, 0], [1, -1]]) * Matrix([2, 5]), Matrix([6, -3]))
+check("8 T2 med a", Matrix([4, 4]) - 2 * Matrix([2, 1]), Matrix([0, 2]))
+check("8 T2 med b", Matrix([[1, 1, 0], [0, 1, 1]]) * Matrix([1 - t, t, 2 - t]), Matrix([1, 2]))
+TH = Matrix([[2, 1], [2, -1]])
+check("8 T2 hard T11", TH * Matrix([1, 1]), Matrix([3, 1]))
+check("8 T2 hard T1-1", TH * Matrix([1, -1]), Matrix([1, 3]))
+check("8 T2 hard T42", TH * Matrix([4, 2]), Matrix([10, 6]))
+check("8 T2 hard combo", 3 * Matrix([3, 1]) + Matrix([1, 3]), Matrix([10, 6]))
+
+check("8 T3 easy det", Matrix([[2, 3], [1, 4]]).det(), 5)
+check("8 T3 easy inv", Matrix([[2, 3], [1, 4]]).inv(), Matrix([[4, -3], [-1, 2]]) / 5)
+check("8 T3 med", Matrix([[1, 0, 2, 0], [3, 1, 0, 0], [0, 0, 1, 0], [2, 0, 4, 5]]).det(), 5)
+Ad = Matrix([[-2, 0, 0], [0, 1, 0], [0, 0, 1]])  # any 3x3 with det -2
+check("8 T3 hard 2A", (2 * Ad).det(), -16)
+check("8 T3 hard inv", Ad.inv().det(), -R(1, 2))
+check("8 T3 hard adj", Ad.adjugate().det(), 4)
+Ad2 = Matrix([[1, 2, 0], [3, 4, 0], [0, 0, 1]])  # det -2, not symmetric
+check("8 T3 hard 3ATAinv", (3 * Ad2.T * Ad2.inv()).det(), 27)
+
+check("8 T4 easy", Matrix([[1, 1], [2, -1]]).solve(Matrix([5, 1])), Matrix([2, 3]))
+check("8 T4 hard det", factor(Matrix([[1, 1, k], [1, k, 1], [k, 1, 1]]).det()), -(k - 1)**2 * (k + 2))
+for kv in (1, -2):
+    assert len(Matrix([[1, 1, kv], [1, kv, 1], [kv, 1, 1]]).nullspace()) > 0; count += 1
+
+check("8 T5 med det", Matrix([[1, 0, 1], [1, 2, 0], [0, 1, -1]]).det(), -1)
+check("8 T5 hard det", expand(Matrix([[1, 0, k], [k, 1, 0], [0, k, 1]]).det()), 1 + k**3)
+check("8 T5 hard factor", expand((k + 1) * (k**2 - k + 1)), 1 + k**3)
+
+CH = Matrix([[3, 1], [2, 2]])
+check("8 T6 cp", cp(CH), lam**2 - 5 * lam + 4)
+check("8 T6 CH", CH**2 - 5 * CH + 4 * eye(2), zeros(2, 2))
+check("8 T6 inv", (5 * eye(2) - CH) / 4, CH.inv())
+check("8 T6 inv value", CH.inv(), Matrix([[R(1, 2), -R(1, 4)], [-R(1, 2), R(3, 4)]]))
+check("8 T6 A3", 21 * CH - 20 * eye(2), CH**3)
+check("8 T6 A4", 85 * CH - 84 * eye(2), CH**4)
+check("8 T6 A5", 341 * CH - 340 * eye(2), CH**5)
+check("8 T6 A5 value", CH**5, Matrix([[683, 341], [682, 342]]))
+
+DG = Matrix([[5, -2], [-2, 2]])
+check("8 T7 cp", cp(DG), expand((lam - 1) * (lam - 6)))
+PG = Matrix([[1, -2], [2, 1]])
+check("8 T7 AP", DG * PG, Matrix([[1, -12], [2, 6]]))
+check("8 T7 AP=PD", DG * PG, PG * diag(1, 6))
+GA = Matrix([[2, 0, 0], [1, 2, 0], [0, 0, 3]])
+GB = Matrix([[2, 0, 0], [0, 2, 0], [1, 0, 3]])
+check("8 T7 rank A-2I", (GA - 2 * eye(3)).rank(), 2)
+check("8 T7 rank B-2I", (GB - 2 * eye(3)).rank(), 1)
+assert not GA.is_diagonalizable() and GB.is_diagonalizable(); count += 1
+eig("8 T7 B v1", GB, [0, 1, 0], 2)
+eig("8 T7 B v2", GB, [-1, 0, 1], 2)
+eig("8 T7 B v3", GB, [0, 0, 1], 3)
+
+check("8 T9 hard", (Matrix([1, 0]) + Matrix([0, 1]))[0] * (Matrix([1, 0]) + Matrix([0, 1]))[1], 1)
+
 print(f"ALL CHECKS PASSED ({count} checks)")
