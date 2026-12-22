@@ -15,6 +15,7 @@ Teacher: Dr. Sulma Rashid. Theory + lab. Final = **50% of the theory grade, no m
 5. **`04-viva-mcqs.md`**: the teacher's NSCT 100-MCQ bank (project viva: 10 MCQs, 10 marks) with answers, 30 extra MCQs, fast facts.
 6. **`05-lab-final-prep.md`**: labs 1 to 13 with tools and exact commands, the lab mid fully solved, 14 practice lab tasks with solutions. Scripts in `lab/`.
 7. **`quizzes-solved.md`**: Quiz 1 and Quiz 2 (both groups) with answers.
+   **`07-theory-assignments-solved.md`**: theory assignments 1 to 3 (scenario questions in the final's style) with model answers.
 8. **`06-summary-sheet.md`**: one page for the night before.
 
 ## What the final focuses on (from the past paper and CLOs)
@@ -28,5 +29,5 @@ Teacher: Dr. Sulma Rashid. Theory + lab. Final = **50% of the theory grade, no m
 ## Sources and gaps
 - Read: classmate Drive course folder (lectures up to Lecture 22, syllabus V3.1, CDF V4.0, Quiz 1 and 2, NSCT MCQ bank, the Spring 2026 final paper, lab manuals 1 to 13, lab assignments 1 to 3, lab mid), plus the course index's WhatsApp notes.
 - **Added 22 Dec from the class WhatsApp group:** lectures 23 to 26, "Cyber Law & Ethics Pakistan" and "Standards, Certifications & Laws" (read in full, in `notes/lectures-23-26-law-standards.md`), Lab Assignment 4 (solved in `05-lab-final-prep.md`). The group also has the teacher's research paper (a 15-page journal article, not a lecture) and the Lab Assignment 4 starter ZIP, which could not be opened here.
-- Theory assignments 1 to 3 and the semester project brief were not extracted.
+- Theory assignments 1 to 3 (Drive) are solved in `07-theory-assignments-solved.md`. The semester project brief was not extracted.
 - Lab 4's printed RSA example (d = 29, c = 82) is wrong; the correct values are d = 77, c = 108.
