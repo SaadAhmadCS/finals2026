@@ -1,5 +1,7 @@
 # Linear Algebra (MTH231) final exam prep
 
+> **Start here: [EXAM-GUIDE.md](EXAM-GUIDE.md).** One exam-first guide for beginners: the topics ranked by likely marks, a worked answer-sheet solution for each question type, definitions with model answers, a 2-hour and a 5-day study plan, and a last-night page. Its numbers are checked by `python3 linear-algebra/verify/verify_exam_guide.py`.
+
 Complete prep for the MTH231 theory final (Fall 2026, Prof. Dr. Muhammad Kamran). The finals date sheet is not out yet (as of 21 Dec 2026).
 
 The course follows Larson, *Elementary Linear Algebra*, chapters 1–7.2, with Lay and Schaum as references. Every worked example and every answer in these files was checked with SymPy: run `python3 linear-algebra/verify/verify.py` (210 checks).
