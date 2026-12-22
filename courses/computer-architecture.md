@@ -2,9 +2,10 @@
 
 - **Teacher:** Fasih-ur-Rehman (theory). Lab instructor: Kamran Hashmi.
 - **Scheme:** theory + lab, 3 credits. Attendance 92%.
-- **Lab final evaluation:** Tuesday 22 Dec 2026 (lab instructor, CA (Lab) BCS 6A, 11 Dec).
+- **Lab final evaluation:** set for Tuesday 22 Dec 2026 (lab instructor, CA (Lab) BCS 6A, 11 Dec); it did not happen that day and is probably on Monday 28 Dec (not yet confirmed).
+- **Exam guide (start here):** [computer-architecture/EXAM-GUIDE.md](../computer-architecture/EXAM-GUIDE.md): theory, lab and project viva, with Easy/Medium/Hard practice.
 - **CA project:** a single-cycle MIPS datapath written in Verilog (the diagram is in the Lab 13 manual). Classmates shared an EDA Playground version with design.sv, testbench.sv and program.mem. Complete project (20 instructions, tests, EDA Playground files, report): [computer-architecture/project](../computer-architecture/project/README.md).
-- **Theory final:** not announced yet.
+- **Theory final:** not announced yet. Only past paper found: Spring 2026 midterm by the same teacher (50 marks, 90 min; page 1 solved in the exam guide).
 
 ## Topics taught
 

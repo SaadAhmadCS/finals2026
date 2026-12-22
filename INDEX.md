@@ -12,7 +12,7 @@ Known exam and evaluation dates, in order:
 |---|---|---|
 | Mon 21 Dec | Linear Algebra quiz: linear transformations, eigenvalues and eigenvectors | LA group, teacher, 17 Dec |
 | Tue 22 Dec | **Advanced Database Systems lab final** | Discussion group, CR, 20 Dec ("lab final ho ga") |
-| Tue 22 Dec | **Computer Architecture lab final evaluation** | CA (Lab) group, lab instructor, 11 Dec |
+| ~~Tue 22 Dec~~ probably Mon 28 Dec | **Computer Architecture lab final evaluation** (did not happen on 22 Dec) | CA (Lab) group, lab instructor, 11 Dec; new date from you, 22 Dec, not yet confirmed |
 | Tue 22 Dec, 5:26 PM | ADB Assignment 4 due (portal) | Portal |
 | Next ML lecture | ML Quiz 4: Reinforcement Learning (no retake) | ML theory group, Dr. Sheraz Anjum, 21 Dec |
 | Ongoing since 16 Dec | ML lab project presentation and viva (random groups) | ML lab group |
@@ -27,7 +27,7 @@ Known exam and evaluation dates, in order:
 |---|---|---|---|---|---|
 | [Advanced Database Systems](courses/advanced-database.md) ([**exam guide, start here**](advanced-database/EXAM-GUIDE.md)) | CSC316 | Samra Siddiqui | Theory + Lab | 80% / 92% | Lab final 22 Dec; guide covers theory + lab |
 | [Design and Analysis of Algorithms](courses/daa.md) ([**exam guide, start here**](algorithms/EXAM-GUIDE.md)) | CSC301 | Dr. Sulma Rashid | Theory (BCS 5D) | 55% | Retake; weakest course |
-| [Introduction to Computer Architecture](courses/computer-architecture.md) | EEE341 | Fasih-ur-Rehman (lab: Kamran Hashmi) | Theory + Lab | 92% | Lab final 22 Dec |
+| [Introduction to Computer Architecture](courses/computer-architecture.md) ([**exam guide, start here**](computer-architecture/EXAM-GUIDE.md)) | EEE341 | Fasih-ur-Rehman (lab: Kamran Hashmi) | Theory + Lab | 92% | Lab evaluation not held 22 Dec, probably Mon 28 Dec; guide covers theory + lab + project viva |
 | [Introduction to Cyber Security](courses/cyber-security.md) ([**exam guide, start here**](cyber-security/EXAM-GUIDE.md)) | CYC205 | Dr. Sulma Rashid | Theory + Lab | 83% / 75% | Research paper due 31 Dec |
 | [Linear Algebra](courses/linear-algebra.md) ([**exam guide, start here**](linear-algebra/EXAM-GUIDE.md)) | MTH231 | Dr. Muhammad Kamran | Theory | 90% | Problem sheets PP01–PP07; [final prep](linear-algebra/README.md) |
 | [Machine Learning Fundamentals](courses/machine-learning.md) | AIC354 | Dr. Sheraz Anjum (lab: Sania Umer) | Theory + Lab | 79% | Below 80% |
