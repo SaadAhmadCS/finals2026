@@ -9,7 +9,7 @@ The other files in this folder go deeper. Use them as reference: [README](README
 1. [The paper: what comes, and how many marks](#1-the-paper)
 2. [Topics, most marks first](#2-topics-most-marks-first) (15 topics, each with a worked answer)
 3. [Definitions and short questions](#3-definitions-and-short-questions)
-4. [Study plan](#4-study-plan)
+4. [Study plan](#4-study-plan) (includes [going for 50 out of 50](#going-for-50-out-of-50))
 5. [Last-night revision page](#5-last-night-revision-page)
 6. [Practice questions with answers](#6-practice-questions-with-answers)
 
@@ -967,6 +967,18 @@ These six topics alone were worth about **35 of 50 marks** in each recent paper.
 **Every day:** start with 10 minutes re-doing yesterday's hardest question from memory. Studying something once is not enough; doing it again the next day is what makes it stick.
 
 **If you have 3 days:** Day 1 = days 1 + 2 above. Day 2 = day 3 + max flow. Day 3 = mock paper + definitions + §5.
+
+### Going for 50 out of 50
+
+DAA is **theory only**: there is no lab exam and no lab marks in this course. So full marks here means full marks in the theory final. The plan above gets you most of the paper; these are the extra steps that turn 40 into 50.
+
+1. **Cover all 15 topics, not just the top 7.** A paper with one surprise question (max flow, BFS, MCM) costs 6–10 marks if you skipped it. After Day 3, every topic in §2 should be one you have solved by hand at least once.
+2. **Solve every past question twice.** All three past finals, her four quizzes and §6. The second time, do it closed book and time yourself (3.5 minutes per mark).
+3. **Check every answer before you move on.** Each topic has a quick check: Huffman total bits = Σ(f × length); knapsack weights ≤ W; LCS string really appears in both words; sorted array really sorted; max flow = min cut; MCM brackets match the s table.
+4. **Never leave a "why" or "complexity" part blank.** These are the marks most students drop. The model answers in §2 and §3 are short enough to learn word for word.
+5. **Write the method name and formula at the top of each answer** (for example, "Lomuto partition, last element as pivot" or "c[i][j] = c[i−1][j−1] + 1 if match"). If you make one arithmetic slip, the examiner can see your method was right.
+6. **Learn the "does not apply" cases.** Master theorem on T(n−1), greedy on 0/1 knapsack, topological sort on a graph with a cycle. Her quizzes tested these, and they separate full marks from nearly full.
+7. **Use the last 15 minutes to re-check tables.** One wrong cell early in a DP table spreads to every cell after it.
 
 ### In the exam hall
 1. Read the whole paper (5 minutes). Mark the questions you know.
