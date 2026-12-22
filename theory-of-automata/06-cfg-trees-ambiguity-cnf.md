@@ -96,6 +96,14 @@ Leaves left to right: b b a a a a b. (Draw any one valid tree; check the leaf st
 3. **Terminals in long right sides:** replace each terminal a inside a body of length ≥ 2 by a new nonterminal (X → a).
 4. **Break long bodies:** A → BCD becomes A → BY, Y → CD (one new nonterminal per extra symbol).
 
+**This term's class (whiteboard, 18 Dec, shared in the section group): the teacher used Sipser's five-step order, so write it that way:**
+1. **New start variable:** add S₀ → S (so the start symbol never appears on a right side).
+2. **Remove A → ε** where A is not the start variable (as step 1 above).
+3. **Remove unit rules** A → D: if D → t, add A → t (as step 2 above).
+4. **Terminals in long bodies:** A → aB becomes A → UB with U → a.
+5. **Bodies of length k ≥ 3:** A → BCDE becomes A → BA₁, A₁ → CA₂, A₂ → DE.
+If the grammar's start symbol is never on a right side, step 1 changes nothing, but writing S₀ → S first costs nothing and matches her method.
+
 ### Final S26 Q2 i solved
 Given: S → ASA \| aA, S → aB, A → B \| S, B → b \| Λ.
 
