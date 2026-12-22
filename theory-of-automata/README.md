@@ -23,6 +23,7 @@ The midterm (Q1 S\* + recursive definition, Q2 REs, NFA → DFA, TG → RE, DFAs
 | [07-pda-tm-pumping-lemma.md](07-pda-tm-pumping-lemma.md) | PDAs (incl. the final's 3-branch PDA), Turing machines, pumping lemma |
 | [08-past-papers-solved.md](08-past-papers-solved.md) | Spring 2026 terminal and midterm, every question solved |
 | [09-practice-problems.md](09-practice-problems.md) | 25+ practice problems of every type with full solutions |
+| [10-teacher-slides-lectures-1-17.md](10-teacher-slides-lectures-1-17.md) | the teacher's own slides for lectures 1–17 (read 22 Dec): her examples, Lecture 8 RE list and Assignment 4 NFA/DFA solved, two slide slips corrected |
 | [verify/](verify/) | Python checker: `cd verify && python3 checks.py` |
 
 ## Study plan (about 2 days of work; spread it out until the date sheet comes)
@@ -39,4 +40,4 @@ Spend extra time on the topics that are worth the most and repeat: DFAs (every p
 Every RE, DFA, NFA table, Kleene construction, Moore/Mealy table, CFG, CNF conversion, PDA and Turing machine in these notes is tested in `verify/checks.py` against a plain definition of the language on **all** strings up to length 7–13 (98 checks, all pass). You can add your own: write the machine in the same style and call `check(...)`.
 
 ## Sources used
-The course's lecture slides (lectures 1–32), the three assignment sheets (Cohen ch. 2, 4 and 5 problem sets, plus ch. 8 Assignment #5), the class lecture notes, and the Spring 2026 midterm and terminal papers from the shared class folder. Some older slide files (.ppt) could not be opened, so lectures 4–19 are covered from the textbook chapters they follow (Cohen ch. 3–7).
+The course's lecture slides (lectures 1–32), the three assignment sheets (Cohen ch. 2, 4 and 5 problem sets, plus ch. 8 Assignment #5), the class lecture notes, and the Spring 2026 midterm and terminal papers from the shared class folder. The older .ppt slide files (lectures 1–17) were converted and read in full on 22 Dec; what they add, her exercise lists solved (Lecture 8 REs, Lecture 12 Assignment 4) and two slips on her slides are in [10-teacher-slides-lectures-1-17.md](10-teacher-slides-lectures-1-17.md). Lectures 6, 7, 9 and 11 were not in the shared folder.
