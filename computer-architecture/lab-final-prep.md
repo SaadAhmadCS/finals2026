@@ -465,6 +465,29 @@ PC=18 slt  $t6 -> 1
 
 ---
 
+### Opcode and funct reference (the "MIPS machine language" sheet shared in the CA lab group, 11 Dec)
+
+R-type: op 0, fields op(6) rs(5) rt(5) rd(5) shamt(5) funct(6). I-type: op rs rt imm(16). J-type: op target(26). All values decimal.
+
+| Instr | Fmt | op | funct | | Instr | Fmt | op | funct |
+|---|---|---|---|---|---|---|---|---|
+| add | R | 0 | 32 | | addi | I | 8 | |
+| addu | R | 0 | 33 | | addiu | I | 9 | |
+| sub | R | 0 | 34 | | andi | I | 12 | |
+| subu | R | 0 | 35 | | ori | I | 13 | |
+| and | R | 0 | 36 | | slti | I | 10 | |
+| or | R | 0 | 37 | | sltiu | I | 11 | |
+| slt | R | 0 | 42 | | lw | I | 35 | |
+| sltu | R | 0 | 43 | | sw | I | 43 | |
+| sll | R | 0 | 0 (rs = 0, shamt used) | | lui | I | 15 | (rs = 0) |
+| srl | R | 0 | 2 | | beq | I | 4 | |
+| mult / multu | R | 0 | 24 / 25 | | bne | I | 5 | |
+| div / divu | R | 0 | 26 / 27 | | j | J | 2 | |
+| mfhi / mflo | R | 0 | 16 / 18 | | jal | J | 3 | |
+| jr | R | 0 | 8 | | mfc0 | R | 16 | 0 |
+
+Worked encodings (checked with a script): `lw $t0, 8($s1)` → op 35, rs 17, rt 8, imm 8 → **0x8E280008**; `add $t0, $t1, $t2` → 0, 9, 10, 8, 0, 32 → **0x012A4020**; `beq $t0, $t1, -3` → 4, 8, 9, 0xFFFD → **0x1109FFFD**; `sll $t0, $t1, 2` → 0, 0, 9, 8, 2, 0 → **0x00094080**. Note that for beq/bne the sheet puts the register being compared in rs and the other in rt (beq $1, $2 is rs = 1, rt = 2), while for addi/lw the destination is rt.
+
 ## 9. Lab 13 – Control unit and complete processor
 
 ```verilog
