@@ -24,6 +24,7 @@ Scripts in `lab/`: `classical_ciphers.py` (Caesar, brute force, frequency analys
 | 10 | Broken access control (X-Original-URL header) | Burp Suite (PortSwigger lab) |
 | 12 | Network security: packet capture, ARP poisoning, MitM | **Wireshark**, Ettercap (lab demo) |
 | 13 | Social engineering / phishing awareness | Phishing analysis, smishing/vishing recognition |
+| Assignment 4 | Application, endpoint, IAM, mobile, data security, drive-by evidence | Python starter scripts (`lab.py`), policy JSON, hash manifest |
 
 ---
 
@@ -216,6 +217,55 @@ Some frameworks honour the non-standard **X-Original-URL / X-Rewrite-URL** heade
 14.1 Connect scan uses the operating system's normal `connect()` call, which must finish the three-way handshake, while a SYN scan sends a raw SYN and answers the SYN-ACK with RST, so the handshake is never completed.
 14.2 Different results come from firewalls/IPS that handle half-open and full connections differently (e.g. a stateful firewall or rate limiting), or timeouts/packet loss.
 14.3 For a **closed** port the target replies **RST/ACK** to the SYN in **both** scans, so the packets look the same (no SYN-ACK). The difference appears on **open** ports: connect sends **ACK** after SYN-ACK (then RST to close), SYN scan sends **RST** immediately.
+
+---
+
+## Lab Assignment 4 (10 Dec, 100 marks, 3 hours): six-part security lab, model answers
+
+This assignment is the best guide to the lab final: it is the newest handout and covers application, endpoint, IAM, mobile, data security and evidence reading in one sitting. It came with a starter ZIP (`lab.py`, `app_controls.py`, `iam_policy.json`, `data_task.py`) that the class received on WhatsApp; the ZIP itself could not be opened here, so the answers below are written from the handout's tables and instructions.
+
+**Task 1, application security (20).**
+- A1 unsafe operations: the student search builds SQL by string concatenation → **SQL injection** (an input like `' OR '1'='1` returns every record or alters the query). The notice renderer inserts untrusted text into HTML → **stored/reflected XSS** (a `<script>` tag runs in other users' browsers, stealing sessions).
+- A2 fixes: parameterised query, e.g. `cur.execute("SELECT * FROM students WHERE id = ?", (sid,))`, and HTML-encode text before output, e.g. `html.escape(notice)`. The valid search and plain notices must still work.
+- A3 before/after: the SQL test string returns all rows before and no row (or an error-free "not found") after; the notice with HTML tags renders as active markup before and as literal text (`&lt;b&gt;`) after.
+- A4 **SAST** Static Application Security Testing (reads source code, no execution); **DAST** Dynamic Application Security Testing (attacks the running app from outside); **SCA** Software Composition Analysis (finds vulnerable third-party libraries); **WAF** Web Application Firewall. SAST, DAST and SCA are **testing approaches**; the WAF is a **runtime control**.
+
+**Task 2, endpoint security (15).** Baseline gaps from the handout table:
+
+| Finding (observed → required) | Control type | Remediation | Verify |
+|---|---|---|---|
+| Patches 74 days old → ≤ 30 days | Preventive, technical | Install pending OS and app updates, turn on automatic updates | Patch age ≤ 30 days in the update history |
+| Public-network firewall off → on | Preventive, technical | Enable the firewall for the public profile | Firewall status shows "on" for public networks |
+| EDR disconnected → connected | Detective, technical | Reconnect/reinstall the EDR agent | Agent reports "connected" in the console |
+| Daily account is administrator → standard user | Preventive, administrative (least privilege) | Use a standard account daily, separate admin account | `net user` / account settings show standard user |
+| Disk encryption off → on | Preventive, technical | Turn on BitLocker / full-disk encryption | Encryption status "fully encrypted" |
+
+Compliant already: real-time antimalware on, signatures ≤ 1 day, app control "approved only" (quote any of these for B4).
+- B2 most urgent: **disk encryption** (the laptop holds institutional records and travels) and the **public firewall** (it uses public Wi-Fi). Patching is a close third.
+- B3 antimalware blocks known malicious files using signatures/heuristics on the device; **EDR** continuously records endpoint behaviour (processes, files, registry, network), detects suspicious activity and lets responders isolate the host and investigate.
+
+**Task 3, IAM (25).** Fix `iam_policy.json` to the role matrix: Student = view own record; Lecturer = view own, view all, edit marks; Helpdesk = reset accounts only; Administrator = manage users; Auditor = view all records **read-only**. Remove any extra permissions, give the auditor the auditor role (not admin), and **disable the departing user** (deprovisioning).
+- Least privilege: each user gets only the permissions their job needs, so a stolen or misused account can do less damage. A corrected denial, e.g. "helpdesk edits marks → DENY", shows the policy no longer grants more than the matrix.
+- C3: **identification** = claiming an identity (username); **authentication** = proving it (password, token, biometric); **authorization** = deciding what the identity may do; **provisioning** = creating the account and access; **deprovisioning** = removing access when someone leaves or changes role; **auditing/logging** = recording actions for accountability.
+- C4: use **MFA** combining factor types (something you know + have + are); **SSO** for one login across campus systems; **federation** (SAML/OIDC) to trust the partner university's identity provider instead of creating local accounts; **device-compliance-based (conditional) access** so only patched, encrypted devices reach records; **just-in-time / time-limited privileged access** for admins; **periodic access reviews (recertification)** to remove stale rights. The handout notes that real systems must also check record ownership (object-level authorization), not only roles.
+
+**Task 4, mobile (10).**
+- D1 risks: patches 74 days old (install updates), **no screen lock / no auto-lock** (set a PIN/biometric lock and 1 to 2 minute auto-lock), **unapproved app sources enabled** (turn off sideloading), and work backups going to a personal cloud (use the approved work backup).
+- D2 CampusNotes permissions: **camera: allow "while using the app"** if it is needed for QR or note scanning; **contacts, SMS, precise location: deny** (not needed for notes, high privacy risk).
+- D3 **MDM** (Mobile Device Management) controls the whole device; **MAM** (Mobile Application Management) controls only work apps and their data. For **BYOD, recommend MAM**: it protects institutional data without managing the student's or staff member's personal phone.
+
+**Task 5, data security (20).**
+- E1 classification: admissions notice = **Public** (no restriction); duty roster = **Internal** (staff only); identifiable attendance and contact records = **Confidential** (need-to-know, encrypted); MFA recovery code = **Restricted** (never shared, stored offline or in a vault).
+- E2 `verify` passes on the fresh copy because its hash matches the trusted manifest; after editing one attendance value the hash changes and verification **fails**. The manifest is a trusted baseline only because it came from the instructor and was kept separate from the data.
+- E3 `restore` brings back the original file and verification passes again. Risk of a same-device backup: ransomware, disk failure or theft destroys the backup together with the original.
+- E4 keep only student ID, section and attendance %. This is **pseudonymous, not anonymous**: anyone with the ID list can link records back to students.
+- E5 lost laptop → **full-disk encryption**; browser to server → **TLS/HTTPS**; unapproved sharing → **DLP and access controls**; recovery after ransomware/deletion → **offline or immutable backups**, tested regularly.
+
+**Task 6, drive-by download (10).**
+- F1 timeline: D01 user opens a news page → D02 the page loads an external ad script → D03 the script requests a file with **no user click** → D04 the browser completes the download → D05 the endpoint logs the browser creating the file → D06 no new child processes appear.
+- F2 unsolicited request = **D03**; completed delivery = **D04 and D05**.
+- F3 conclusion: the file was **delivered**, but there is **no evidence it was executed or that the machine was compromised** (D06 shows no child processes). Do not overstate it.
+- F4 prevention: ad/script blocking, browser isolation, keeping the browser patched. Detection/response: EDR alerting on new downloads, quarantining the file, reviewing proxy logs.
 
 ---
 
