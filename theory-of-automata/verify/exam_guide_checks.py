@@ -332,5 +332,101 @@ same("S3: pumped word a^(N+k) b a^N is not of the form a^n b a^n (N=5, k=1..5)",
      all(not re.fullmatch(f"a{{{n}}}ba{{{n}}}", "a" * (5 + k) + "b" + "a" * 5) for k in range(1, 6)
          for n in range(12)), True)
 
+# ===================== 8. Easy / Medium / Hard ladder =====================
+print("\n== 8. Easy / Medium / Hard ladder ==")
+e1 = pda([("q0", L, L, "q1", "$"), ("q1", "a", L, "q1", "A"), ("q1", "c", L, "q2", ""), ("q2", "b", "A", "q2", ""),
+          ("q2", L, "$", "q3", "")])
+check("8.1 Easy PDA a^n c b^n", lambda w: pda_accepts(e1, "q0", {"q3"}, w),
+      lambda w: (m := re.fullmatch("(a*)c(b*)", w)) is not None and len(m.group(1)) == len(m.group(2)), ABC, 9)
+m1p = pda([("q0", L, L, "q1", "$"), ("q1", "a", L, "q1", "A"), ("q1", "b", L, "q1", "B"), ("q1", "c", L, "q2", ""),
+           ("q2", "a", "A", "q2", ""), ("q2", "b", "B", "q2", ""), ("q2", L, "$", "q3", "")])
+check("8.1 Medium PDA w c w^R", lambda w: pda_accepts(m1p, "q0", {"q3"}, w),
+      lambda w: w.count("c") == 1 and (lambda u, v: v == u[::-1])(*w.split("c")), ABC, 9)
+h1 = pda([("q0", L, L, "q1", "$"), ("q1", "a", L, "q1", "A"), ("q1", L, L, "q2", ""), ("q2", "b", "A", "q2", ""),
+          ("q2", L, "A", "q3", "A"), ("q2", "b", "$", "q4", "$"), ("q4", "b", L, "q4", "")])
+check("8.1 Hard PDA a^i b^j, i != j", lambda w: pda_accepts(h1, "q0", {"q3", "q4"}, w),
+      lambda w: (b := blocks(w, "ab")) is not None and b[0] != b[1], AB, 10)
+check("8.2 Easy CFG starts with a", CFG("S -> aX ; X -> aX | bX | Λ").accepts, lambda w: w.startswith("a"), AB, 9)
+check("8.2 Medium CFG a^n b^m, m > n", CFG("S -> aSb | B ; B -> bB | b").accepts,
+      lambda w: (b := blocks(w, "ab")) is not None and b[1] > b[0], AB, 10)
+check("8.2 Hard CFG a^i b^j, i != j", CFG("S -> aSb | A | B ; A -> aA | a ; B -> bB | b").accepts,
+      lambda w: (b := blocks(w, "ab")) is not None and b[0] != b[1], AB, 10)
+check("8.3 Easy DFA ends in a", dfa({"0": ["1", "0"], "1": ["1", "0"]}, "0", ["1"], AB).accepts,
+      lambda w: w.endswith("a"), AB, 10)
+check("8.3 Medium DFA every a followed by b", dfa({"S": ["A", "S"], "A": ["D", "S"], "D": ["D", "D"]}, "S", ["S"], AB).accepts,
+      lambda w: all(i + 1 < len(w) and w[i + 1] == "b" for i, c in enumerate(w) if c == "a"), AB, 10)
+h3 = dfa({"N0": ["A0", "N0"], "A0": ["A1", "N0"], "A1": ["D", "N1"], "N1": ["A1", "N1"], "D": ["D", "D"]},
+         "N0", ["A1", "N1"], AB)
+check("8.3 Hard DFA exactly one aa (overlaps count)", h3.accepts,
+      lambda w: sum(w[i:i + 2] == "aa" for i in range(len(w) - 1)) == 1, AB, 12)
+same("  tests aa, aab in; aaa, aabaa, abab out", [h3.accepts(w) for w in ("aa", "aab", "aaa", "aabaa", "abab")],
+     [True, True, False, False, False])
+check("8.4 Easy TG -> aa*b", tg([("s", "a", "1"), ("1", "a", "1"), ("1", "b", "f")], "s", ["f"]).accepts,
+      re_accepts("aa*b"), AB, 10)
+check("8.4 Medium FA -> (b+aa*b)*aa*",
+      tg([("x", "a", "y"), ("x", "b", "x"), ("y", "a", "y"), ("y", "b", "x")], "x", ["y"]).accepts,
+      re_accepts("(b+aa*b)*aa*"), AB, 11)
+check("  ...= ends in a", re_accepts("(b+aa*b)*aa*"), lambda w: w.endswith("a"), AB, 11)
+check("8.4 Hard TG -> (aa*b)*(Λ+aa*)",
+      tg([("q", "a", "r"), ("r", "a", "r"), ("r", "b", "q")], "q", ["q", "r"]).accepts,
+      re_accepts("(aa*b)*(Λ+aa*)"), AB, 11)
+e5 = CFG("S -> XS | a ; X -> a")
+same("8.5 Easy answer is CNF", e5.is_cnf(), True)
+check("8.5 Easy same words as S -> aS | a", e5.accepts, CFG("S -> aS | a").accepts, AB, 9)
+m5 = CFG("S -> AB | XA | a ; A -> XA | a ; B -> YB | b ; X -> a ; Y -> b")
+same("8.5 Medium answer is CNF", m5.is_cnf(), True)
+check("8.5 Medium same words", m5.accepts, CFG("S -> AB ; A -> aA | a ; B -> bB | Λ").accepts, AB, 9)
+h5 = CFG("S0 -> XZ | XY | Λ ; S -> XZ | XY ; Z -> SY ; X -> a ; Y -> b", start="S0")
+h5_rules_ok = all((len(a) == 1 and not h5.is_nt(a[0])) or (len(a) == 2 and all(h5.is_nt(x) for x in a))
+                  or (A == "S0" and a == ()) for A, alts in h5.rules.items() for a in alts)
+same("8.5 Hard answer is CNF (S0 -> Λ allowed, S0 not on any right side)",
+     h5_rules_ok and all("S0" not in a for alts in h5.rules.values() for a in alts), True)
+check("8.5 Hard same words as S -> aSb | Λ", h5.accepts, CFG("S -> aSb | Λ").accepts, AB, 10)
+check("8.6 Easy union ends in a OR ends in b",
+      dfa({"z1": ["z2", "z3"], "z2": ["z2", "z3"], "z3": ["z2", "z3"]}, "z1", ["z2", "z3"], AB).accepts,
+      lambda w: w != "", AB, 10)
+check("8.6 Medium concatenation (ends in a)(starts with b) = contains ab",
+      dfa({"z1": ["z2", "z1"], "z2": ["z2", "z3"], "z3": ["z4", "z3"], "z4": ["z4", "z3"]}, "z1", ["z3", "z4"], AB).accepts,
+      lambda w: any(w[:i].endswith("a") and w[i:].startswith("b") for i in range(len(w) + 1)), AB, 10)
+odd = dfa({"x1": ["x2", "x2"], "x2": ["x1", "x1"]}, "x1", ["x2"], AB)
+check("8.6 Hard star of odd length = all strings",
+      dfa({"z1": ["z2", "z2"], "z2": ["z2", "z2"]}, "z1", ["z1", "z2"], AB).accepts,
+      lambda w: in_star(odd.accepts, w), AB, 10)
+mo_d = {("q0", "a"): "q0", ("q0", "b"): "q1", ("q1", "a"): "q0", ("q1", "b"): "q1"}
+mo_o = {"q0": "1", "q1": "0"}
+me7 = {("q0", "a"): ("q0", "1"), ("q0", "b"): ("q1", "0"), ("q1", "a"): ("q0", "1"), ("q1", "b"): ("q1", "0")}
+check("8.7 Easy Moore -> Mealy", lambda w: run_moore(mo_d, mo_o, "q0", w)[1:] == run_mealy(me7, "q0", w),
+      lambda w: True, AB, 9)
+mm7 = {("A", "0"): ("A", "0"), ("A", "1"): ("B", "1"), ("B", "0"): ("A", "1"), ("B", "1"): ("B", "1")}
+md7 = {("A0", "0"): "A0", ("A0", "1"): "B", ("A1", "0"): "A0", ("A1", "1"): "B", ("B", "0"): "A1", ("B", "1"): "B"}
+mo7 = {"A0": "0", "A1": "1", "B": "1"}
+check("8.7 Medium Mealy -> Moore", lambda w: run_moore(md7, mo7, "A0", w)[1:] == run_mealy(mm7, "A", w),
+      lambda w: True, BIN, 9)
+h7 = {}
+for A in (0, 1):
+    for B in (0, 1):
+        for x in (0, 1):
+            nA = x | B
+            h7[(f"q{2*A+B}", str(x))] = (f"q{2*nA+A}", str(nA & B))
+same("8.7 Hard circuit table (output uses new A)", h7,
+     {("q0", "0"): ("q0", "0"), ("q0", "1"): ("q2", "0"), ("q1", "0"): ("q2", "1"), ("q1", "1"): ("q2", "1"),
+      ("q2", "0"): ("q1", "0"), ("q2", "1"): ("q3", "0"), ("q3", "0"): ("q3", "1"), ("q3", "1"): ("q3", "1")})
+e8 = NFA({(1, "a"): {1}, (1, "b"): {1, 2}, (2, "b"): {3}, (3, "a"): {3}, (3, "b"): {3}}, 1, {3})
+same("8.8 Easy subset table", nfa_table(e8, AB), [((1,), [(1,), (1, 2)], False), ((1, 2), [(1,), (1, 2, 3)], False),
+     ((1, 2, 3), [(1, 3), (1, 2, 3)], True), ((1, 3), [(1, 3), (1, 2, 3)], True)])
+m8 = NFA({("q0", "a"): {"q0"}, ("q0", L): {"q1"}, ("q1", "b"): {"q1", "q2"}}, "q0", {"q2"})
+same("8.8 Medium subset table", nfa_table(m8, AB), [(("q0", "q1"), [("q0", "q1"), ("q1", "q2")], False),
+     (("q1", "q2"), [(), ("q1", "q2")], True), ((), [(), ()], False)])
+check("8.8 Medium language a*b+", m8.accepts, re_accepts("a*bb*"), AB, 10)
+h8 = NFA({("q0", L): {"q1"}, ("q1", L): {"q2"}, ("q1", "a"): {"q0"}, ("q2", "b"): {"q1"}}, "q0", {"q2"})
+same("8.8 Hard subset table", nfa_table(h8, AB), [(("q0", "q1", "q2"), [("q0", "q1", "q2"), ("q1", "q2")], True),
+     (("q1", "q2"), [("q0", "q1", "q2"), ("q1", "q2")], True)])
+check("8.8 Hard: accepts every string", h8.accepts, lambda w: True, AB, 10)
+check("8.9 Easy starts with b", re_accepts("b(a+b)*"), lambda w: w.startswith("b"), AB, 10)
+check("8.9 Medium at least one a and one b", re_accepts("(a+b)*(ab+ba)(a+b)*"), lambda w: "a" in w and "b" in w, AB, 10)
+check("8.9 Hard does not end in ab", re_accepts("Λ+a+b+(a+b)*(aa+ba+bb)"), lambda w: not w.endswith("ab"), AB, 10)
+check("  ...dropping Λ+a+b loses exactly the words Λ, a, b",
+      lambda w: re_accepts("(a+b)*(aa+ba+bb)")(w) or w in ("", "a", "b"), lambda w: not w.endswith("ab"), AB, 10)
+
 print(f"\n{sum(results)}/{len(results)} checks passed")
 sys.exit(0 if all(results) else 1)

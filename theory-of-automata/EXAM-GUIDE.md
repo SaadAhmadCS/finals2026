@@ -5,7 +5,7 @@
 
 Every machine, grammar and expression in this file was checked by a script on all short strings (`verify/exam_guide_checks.py`, see the end). The older notes in this folder go deeper; each topic links to them.
 
-**Quick links:** [1. The paper](#1-the-paper-what-gets-marks) · [2. Five words you need first](#2-five-words-you-need-before-anything-else) · [3. Topics by marks](#3-topics-in-order-of-marks) · [4. Definitions](#4-definitions-and-short-questions-model-answers) · [5. Study plan](#5-study-plan) · [6. Last-night list](#6-last-night-revision-one-page) · [7. Practice with answers](#7-practice-questions-with-answers)
+**Quick links:** [1. The paper](#1-the-paper-what-gets-marks) · [2. Five words you need first](#2-five-words-you-need-before-anything-else) · [3. Topics by marks](#3-topics-in-order-of-marks) · [4. Definitions](#4-definitions-and-short-questions-model-answers) · [5. Study plan](#5-study-plan) · [6. Last-night list](#6-last-night-revision-one-page) · [7. Practice with answers](#7-practice-questions-with-answers) · [8. Easy / Medium / Hard ladder](#8-easy--medium--hard-ladder-full-marks-practice)
 
 ---
 
@@ -53,6 +53,10 @@ Marks = marks that topic carried in the past papers.
 | 11 | **S\* and recursive definitions** | – | 5 | If time | Low for the final. |
 | 12 | **Pumping lemma, Turing machine** | definitions only | – | If time (learn the definitions) | Definitions are sure; a full proof is unlikely. |
 | 13 | **Parse trees and ambiguity** | – | – | If time | Taught (lecture 28) but not yet asked. |
+
+**No lab part.** Automata is a theory-only course (3 credits, no lab on the portal), so all marks come from the written papers.
+
+**How the paper separates students.** Each question has an easy part (copy the standard method), a medium part (apply it to a new language) and a hard or tricky part (a small trap that changes the answer). Last term: "DFA that does not **end** in aaa or bbb" looked like the midterm's "does not **contain**" question but needed a different machine; the CFG question hid that a\*(ba\*)\* is already every string; the PDA had three "or" branches. For full marks you need the trap-spotting habit. [Section 8](#8-easy--medium--hard-ladder-full-marks-practice) gives an Easy / Medium / Hard question for every major topic, with the trap explained.
 
 **Plain advice:** ranks 1–8 cover all 50 marks of last term's final. If you master ranks 3–8 (about 30 marks) and get half of ranks 1–2, you are near 40/50.
 
@@ -728,8 +732,8 @@ That is about 25 marks of method. The two 10-mark questions (PDA, CFG) come next
 | 1 | Section 2 + DFA design (3.3). Practice D1–D3. | REs (3.10) + S\*/recursive (3.11). Practice R1–R3. | TG → RE (3.4). Practice T1–T2. |
 | 2 | Kleene star/union (3.6). Practice K1–K2. | NFA → DFA (3.9). Practice N1–N2. | Mealy circuit + Moore ↔ Mealy (3.7). Practice M1–M3. |
 | 3 | CFG writing (3.2). Practice G1–G3. | CNF (3.5). Practice C1–C2. Do each twice. | Definitions 1–20 (section 4). Say them aloud. |
-| 4 | PDA (3.1). Draw aⁿbⁿ, then the 3-branch final answer from memory. | Practice P1–P3. | Pumping lemma proof (3.12), parse trees (3.13). |
-| 5 | Sit the Spring 2026 final as a timed paper (3 hours) using [08-past-papers-solved.md](08-past-papers-solved.md) for the questions. | Mark yourself against this guide. Redo every part you lost marks on. | Extra problems from [09-practice-problems.md](09-practice-problems.md) for your weakest two topics. |
+| 4 | PDA (3.1). Draw aⁿbⁿ, then the 3-branch final answer from memory. | Practice P1–P3. | Pumping lemma proof (3.12), parse trees (3.13). Then section 8: every Easy and Medium question. |
+| 5 | Sit the Spring 2026 final as a timed paper (3 hours) using [08-past-papers-solved.md](08-past-papers-solved.md) for the questions. | Mark yourself against this guide. Redo every part you lost marks on. Then the section 8 Hard questions: write the trap in one line before you answer. | Extra problems from [09-practice-problems.md](09-practice-problems.md) for your weakest two topics. |
 | Night before | Section 6 only. Sleep. | | |
 
 **In the exam hall:** attempt every part, even half. Write the method steps as headings; steps earn marks even if the final answer slips. State any assumption in one line ("answered over {0, 1}").
@@ -890,6 +894,172 @@ Try each one on paper first. Every answer here is checked by the script.
 
 **S3.** Prove {aⁿbaⁿ} is not regular.
 > Assume an FA with N states accepts it. Take w = aᴺbaᴺ. Since length(xy) ≤ N, y = aᵏ with k ≥ 1, inside the first block. Then xy²z = aᴺ⁺ᵏbaᴺ has unequal blocks, so it is not in the language. Contradiction.
+
+---
+
+## 8. Easy / Medium / Hard ladder (full-marks practice)
+
+Papers are set so that weak, average and top students score differently. **Easy** = the standard method on a standard language (every student who studied gets these). **Medium** = the same method on a language you have not seen. **Hard (tricky)** = a small trap that changes the answer; this is what separates an A from a B. Do all Easy first, then Medium, then Hard. For each Hard question, write the trap in one line before you answer.
+
+**The topper's habit (use it on every question):** before answering, (1) write the shortest 3–4 words that must be **in** and 2 that must be **out**, including Λ; (2) read every word of the question twice, especially **contain / end in / start with, exactly / at least, and / or, ≠**; (3) after answering, run your 3–4 test words through your answer.
+
+### 8.1 PDA
+
+**Easy.** PDA for aⁿcbⁿ (n ≥ 0).
+> q0 –Λ,Λ→$→ q1; q1 –a,Λ→A→ q1 (push per a); q1 –c,Λ→Λ→ q2 (the c marks the middle); q2 –b,A→Λ→ q2 (pop per b); q2 –Λ,$→Λ→ q3 (final). Trace `acb`: push A, read c, pop A, $ → accept.
+
+**Medium.** PDA for wcwᴿ, w any string of a's and b's (example: abcba).
+> q0 –Λ,Λ→$→ q1; q1 –a,Λ→A→ q1; q1 –b,Λ→B→ q1; q1 –c,Λ→Λ→ q2; q2 –a,A→Λ→ q2; q2 –b,B→Λ→ q2; q2 –Λ,$→Λ→ q3 (final). The second half is popped in reverse order, which is exactly wᴿ.
+
+**Hard (tricky).** PDA for aⁱbʲ where **i ≠ j**.
+> **Trap:** "≠" is two cases (more a's, or more b's). Most students build only the "equal" machine, or accept when the counts are equal.
+> **How a topper spots it:** test words: `a` in, `b` in, `aab` in, `abb` in, `ab` out, Λ out. Λ out means you cannot accept on an empty stack at the start.
+> q0 –Λ,Λ→$→ q1; q1 –a,Λ→A→ q1; q1 –Λ,Λ→Λ→ q2; q2 –b,A→Λ→ q2 (match pairs).
+> More a's: q2 –Λ,A→A→ q3 (final): an A is still on the stack at the end (pop it and push it back, just to look).
+> More b's: q2 –b,$→$→ q4 (a b arrived with no A left); q4 –b,Λ→Λ→ q4; q4 final.
+> Check: `ab` pops to $, but neither exit fits, so rejected ✔. `abb`: second b sees $ → q4 → accepted ✔.
+
+### 8.2 CFG
+
+**Easy.** CFG for words over {a, b} that start with a.
+> S → aX ; X → aX | bX | Λ
+
+**Medium.** CFG for aⁿbᵐ with m > n (more b's than a's).
+> S → aSb | B ; B → bB | b. (aSb keeps the pairs equal; B adds at least one extra b in the middle.)
+
+**Hard (tricky).** CFG for aⁱbʲ with **i ≠ j**.
+> **Trap:** two cases again, and you must not allow the letters to mix (ba is not in the language).
+> **How a topper spots it:** test `a` (in), `b` (in), `ab` (out), `ba` (out).
+> S → aSb | A | B ; A → aA | a ; B → bB | b. (Build matched pairs, then put at least one extra a, or at least one extra b, in the middle.)
+
+### 8.3 DFA
+
+**Easy.** DFA for words over {a, b} that end in a.
+> − 0: a → 1, b → 0. + 1: a → 1, b → 0.
+
+**Medium.** DFA for words in which every a is immediately followed by b.
+> ± S: a → A, b → S. A (just read an a, need b): a → D, b → S. D dead (loops on a, b). Final: S only. (So `ab`, `bab`, Λ in; `a`, `aab` out.)
+
+**Hard (tricky).** DFA for words containing **exactly one** aa.
+> **Trap:** `aaa` contains aa **twice** (positions 1–2 and 2–3 overlap), so it must be rejected. Students who count "blocks" of aa accept it.
+> **How a topper spots it:** test `aa` in, `aab` in, `aaa` out, `aabaa` out, `abab` out.
+>
+> | State | Meaning | a | b |
+> |---|---|---|---|
+> | − N0 | no aa yet, last letter not a | A0 | N0 |
+> | A0 | no aa yet, last letter a | A1 | N0 |
+> | + A1 | one aa, last letter a | D | N1 |
+> | + N1 | one aa, last letter b | A1 | N1 |
+> | D | two or more aa (dead) | D | D |
+>
+> (From N1, reading a goes to A1: another a after that would make a second aa, which is exactly what A1 → D says.)
+
+### 8.4 TG → RE
+
+**Easy.** TG: − –a→ 1, 1 has a loop a, 1 –b→ +.
+> Remove 1: − –a a\* b→ +. **RE = aa\*b.**
+
+**Medium.** FA: x (start) and y (final); x –a→ y, x –b→ x, y –a→ y, y –b→ x.
+> Add − –Λ→ x and y –Λ→ +. Remove y (loop a): x –aa\*b→ x and x –aa\*→ +. x's loop is now b + aa\*b. Remove x: **RE = (b + aa\*b)\*aa\***. (It is "ends in a".)
+
+**Hard (tricky).** q is the start state and a final state; q –a→ r; r has a loop a; r –b→ q; r is also final.
+> **Trap:** the start state is final **and** has an arrow coming in, and there are two finals. Skipping the new − and + loses Λ or the words that end in r.
+> **How a topper spots it:** "±" on a state with arrows into it → add new − and +. Test words: Λ in, `a` in, `ab` in, `b` out.
+> New − –Λ→ q; q –Λ→ +; r –Λ→ +. Remove r (loop a): q –aa\*b→ q (loop), q –aa\*→ +. Now q → + carries (Λ + aa\*). Remove q: **RE = (aa\*b)\*(Λ + aa\*)**.
+
+### 8.5 CNF
+
+**Easy.** Convert S → aS | a.
+> No Λ, no units. X → a. **S → XS | a ; X → a.**
+
+**Medium.** Convert S → AB, A → aA | a, B → bB | Λ.
+> Step 1: S₀ → S (S is never on a right side, so S₀ just copies S; you may keep S as the start). Step 2: B nullable: S → AB | A ; B → bB | b. Step 3: S → A gives S → aA | a. Step 4: X → a, Y → b.
+> **S → AB | XA | a ; A → XA | a ; B → YB | b ; X → a ; Y → b.**
+
+**Hard (tricky).** Convert S → aSb | Λ.
+> **Trap:** Λ is **in** the language, so it cannot be removed completely. In CNF it is kept only as S₀ → Λ, and that is why the new start S₀ is needed (S appears on the right in aSb).
+> **How a topper spots it:** ask "is Λ in the language?" before step 2.
+> Step 1: S₀ → S. Step 2: S nullable: S → aSb | ab, and S₀ → S | Λ. Step 3: S₀ → aSb | ab | Λ. Step 4: X → a, Y → b: S₀ → XSY | XY | Λ ; S → XSY | XY. Step 5: XSY → XZ with Z → SY.
+> **S₀ → XZ | XY | Λ ; S → XZ | XY ; Z → SY ; X → a ; Y → b.**
+
+### 8.6 Kleene constructions
+
+**Easy.** Union of FA₁ = "ends in a" (x₁ −, x₂ +; on a go to x₂, on b go to x₁) and FA₂ = "ends in b" (y₁ −, y₂ +; on b go to y₂, on a go to y₁).
+> z1 = (x₁, y₁) start, not final: a → z2, b → z3. z2 = (x₂, y₁) +: a → z2, b → z3. z3 = (x₁, y₂) +: a → z2, b → z3. Language: every word except Λ.
+
+**Medium.** Concatenation FA₁ · FA₂, FA₁ = "ends in a" (as above), FA₂ = "starts with b" (y₁ −, y₁ –b→ y₂ +, y₂ loops on a, b; y₁ –a→ dead, which we leave out of the sets because it can never reach a final).
+> | z | set | a | b | |
+> |---|---|---|---|---|
+> | − z1 | {x₁} | z2 | z1 | |
+> | z2 | {x₂, y₁} (x₂ final → add y₁) | z2 | z3 | |
+> | + z3 | {x₁, y₂} | z4 | z3 | + |
+> | + z4 | {x₂, y₂, y₁} | z4 | z3 | + |
+> Language: contains ab.
+
+**Hard (tricky).** Find the star of the FA for **odd length** (x₁ −, x₂ +; every letter swaps them) and describe it.
+> **Trap:** "odd-length words repeated" sounds like the answer, but every single letter is an odd-length word, so **any** word can be cut into one-letter pieces. The star is **all strings, (a + b)\***, including Λ.
+> **How a topper spots it:** check whether the shortest words of L (here `a` and `b`) already generate everything.
+> z1 = {x₁} ± : a, b → {x₂} + x₁ = {x₁, x₂} = z2. z2 + : a, b → {x₂, x₁} = z2. Both states final ⇒ (a + b)\*.
+
+### 8.7 Moore / Mealy
+
+**Easy.** Moore → Mealy. q0 prints 1, q1 prints 0; from either state, a → q0 and b → q1.
+> q0 –a/1→ q0, q0 –b/0→ q1, q1 –a/1→ q0, q1 –b/0→ q1 (each arrow prints the output of the state it enters).
+
+**Medium.** Mealy → Moore. A (start): 0/0 → A, 1/1 → B. B: 0/1 → A, 1/1 → B.
+> Into A: 0 (from A) and 1 (from B) → split A⁰, A¹. Into B: 1 and 1 → B stays one state, printing 1.
+> | Moore state | 0 | 1 | prints |
+> |---|---|---|---|
+> | A⁰ (start) | A⁰ | B | 0 |
+> | A¹ | A⁰ | B | 1 |
+> | B | A¹ | B | 1 |
+
+**Hard (tricky).** Circuit: new A = input OR old B; new B = old A; output = **new A** AND old B.
+> **Trap:** the output uses the **new** A (the value just computed), not the old one. Using old A gives a different table.
+> **How a topper spots it:** trace where the output wire comes from: after the OR gate (new A) or after the DELAY (old value)?
+> | State (A,B) | input 0 | input 1 |
+> |---|---|---|
+> | q0 (0,0) | q0, 0 | q2, 0 |
+> | q1 (0,1) | q2, 1 | q2, 1 |
+> | q2 (1,0) | q1, 0 | q3, 0 |
+> | q3 (1,1) | q3, 1 | q3, 1 |
+> Example: q1, input 0: new A = 0 OR 1 = 1, new B = 0 → q2; output = 1 AND 1 = 1.
+
+### 8.8 NFA → DFA
+
+**Easy.** NFA: 1 loops on a, b; 1 –b→ 2; 2 –b→ 3; 3 loops on a, b; 3 final (contains bb).
+> | DFA state | a | b | final? |
+> |---|---|---|---|
+> | → {1} | {1} | {1,2} | |
+> | {1,2} | {1} | {1,2,3} | |
+> | {1,2,3} | {1,3} | {1,2,3} | ✔ |
+> | {1,3} | {1,3} | {1,2,3} | ✔ |
+
+**Medium.** NFA: q0 loops on a; q0 –Λ→ q1; q1 –b→ q1 and q1 –b→ q2; q2 final.
+> Start = Λ-closure(q0) = {q0, q1}.
+> | DFA state | a | b | final? |
+> |---|---|---|---|
+> | → {q0,q1} | {q0,q1} | {q1,q2} | |
+> | {q1,q2} | ∅ | {q1,q2} | ✔ |
+> | ∅ | ∅ | ∅ | dead |
+> Language: a\*b⁺.
+
+**Hard (tricky).** NFA: q0 –Λ→ q1; q1 –Λ→ q2; q1 –a→ q0; q2 –b→ q1; q2 final.
+> **Trap:** the Λ-arrows form a **chain** (q0 → q1 → q2), so the start's closure already contains the final state: the DFA start is final and Λ is accepted. Students who follow only one Λ-hop miss q2.
+> **How a topper spots it:** take closures until nothing new is added.
+> Start = closure(q0) = {q0, q1, q2} (final). On a: q1 → q0, closure {q0, q1, q2}. On b: q2 → q1, closure {q1, q2} (final). From {q1, q2}: a → {q0, q1, q2}, b → {q1, q2}.
+> Both DFA states are final and nothing is dead: **the NFA accepts every string**. Say this in one line; it shows you understood the result.
+
+### 8.9 Regular expressions
+
+**Easy.** Words that start with b: **b(a + b)\***.
+
+**Medium.** Words that contain at least one a and at least one b: **(a + b)\*(ab + ba)(a + b)\***. (Somewhere the letter must change from a to b or b to a.)
+
+**Hard (tricky).** Words that **do not end** in ab.
+> **Trap:** the short words Λ, a and b do not end in ab and are easy to forget; (a + b)\*(aa + ba + bb) alone misses them.
+> **How a topper spots it:** list words of length 0, 1, 2 first.
+> **RE = Λ + a + b + (a + b)\*(aa + ba + bb)**
 
 ---
 
