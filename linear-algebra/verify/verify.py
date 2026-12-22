@@ -335,4 +335,74 @@ fq = Matrix([[(1 + 5**nn) / 2, (1 - 5**nn) / 2, 0], [(1 - 5**nn) / 2, (1 + 5**nn
 for kk in range(1, 6):
     check(f"Mock Q4 A^{kk}", fq.subs(nn, kk), Aq**kk)
 
+# ---- 08: PP05, PP06, PP07, T-20, T-23, T-24 (WhatsApp sheets) ----
+from sympy import sqrt
+check("PP05 Q1 rank", Matrix([[-1, 2, 1], [2, -1, 1]]).rank(), 2)
+A5, B5 = Matrix([[2, 4], [-3, 1]]), Matrix([[0, 1], [5, -2]])
+check("PP05 Q2", 3*A5 - 2*B5, Matrix([[6, 10], [-19, 7]]))
+check("PP05 Q4 rank", Matrix([[1, 0, 2], [0, 0, 0], [0, 1, 1]]).rank(), 2)
+check("PP05 Q5 det", Matrix([[0, -2, 1, 0], [8, 0, 0, 1], [0, 0, -1, 1], [-4, 0, 1, 0]]).det(), -24)
+A6, B6, C6 = Matrix([[2, -3], [0, 1]]), Matrix([[-4, 0], [-1, 5]]), Matrix([[-8, -6], [-3, 17]])
+check("PP05 Q6", 2*A6 + 3*B6, C6)
+check("PP05 Q7 det", Matrix([[0, -1, 1], [-5, 1, 0], [-5, 0, 1]]).det(), 0)
+check("PP05 Q7 rel", Matrix([0, -1, 1]) + Matrix([-5, 1, 0]) - Matrix([-5, 0, 1]), zeros(3, 1))
+check("PP05 Q8 rank", Matrix([[2, 1, -2], [-2, -1, 2], [4, 2, -4]]).rank(), 1)
+P10 = Matrix([[-1, 0, 0, 1], [0, 0, 2, 0], [3, 1, 0, 0], [5, 2, 2, 1]])
+check("PP05 Q10 det", P10.det(), 0)
+check("PP05 Q10 rel", P10.row(0) + P10.row(1) + 2*P10.row(2), P10.row(3))
+P11 = Matrix([[1, -5, 2, 4], [2, 6, -7, 2], [4, 11, -9, 12], [12, 17, -16, 42]])
+check("PP05 Q11 det", P11.det(), 0)
+check("PP05 Q11 rel", -2*P11.row(0) + P11.row(1) - 3*P11.row(2) + P11.row(3), zeros(1, 4))
+check("PP05 Q12 det", Matrix([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 1], [0, 0, 1, -1]]).det(), -2)
+Rot = Matrix([[R(1, 2), -sqrt(3)/2], [sqrt(3)/2, R(1, 2)]])
+check("PP06 Q1 image", Rot*Matrix([2, 1]), Matrix([1 - sqrt(3)/2, R(1, 2) + sqrt(3)]))
+check("PP06 Q1 pre", Rot*Matrix([sqrt(3), 1]), Matrix([0, 2]))
+check("PP06 Q1 C", Rot*Matrix([1, 2]), Matrix([R(1, 2) - sqrt(3), sqrt(3)/2 + 1]))
+check("PP06 Q2", diag(3, 2)*Matrix([4, 5]), Matrix([12, 10]))
+check("PP06 Q3", diag(1, -1)*Matrix([4, 6]), Matrix([4, -6]))
+Sh = Matrix([[1, 2], [0, 1]])
+check("PP06 Q4 P", Sh*Matrix([2, 1]), Matrix([4, 1]))
+check("PP06 Q4 pre", Sh*Matrix([3, 2]), Matrix([7, 2]))
+check("PP06 Q4 C", Sh*Matrix([2, 1]), Matrix([4, 1]))
+Cm = Matrix([[0, -2], [2, 0]])
+check("PP06 Q5 compose", Matrix([[0, -1], [1, 0]])*diag(2, 2), Cm)
+check("PP06 Q5 pre", Cm*Matrix([3, 2]), Matrix([-4, 6]))
+
+
+def sarea(pts):
+    m = len(pts)
+    return R(1, 2)*sum(pts[i][0]*pts[(i+1) % m][1] - pts[(i+1) % m][0]*pts[i][1] for i in range(m))
+
+
+check("PP06 Q3 area", sarea([(1, 1), (4, 1), (2, 4)]), R(9, 2))
+check("PP06 Q3 flipped", sarea([(1, -1), (4, -1), (2, -4)]), -R(9, 2))
+check("PP06 Q4 area", sarea([(0, 0), (2, 0), (4, 1), (2, 1)]), 2)
+Apr = Matrix([[5, 2, 3], [3, 6, 2], [2, 2, 5]]) / 10
+check("PP07 Q1 cp", factor(charpoly(Apr)), factor((lam - 1)*(lam - R(3, 10))**2))
+check("PP07 Q1 vec", Apr*Matrix([16, 19, 14]), Matrix([16, 19, 14]))
+check("PP07 Q1 eig .3", Apr*Matrix([-1, 1, 0]), R(3, 10)*Matrix([-1, 1, 0]))
+check("PP07 Q1 not diag", (Apr - R(3, 10)*eye(3)).rank(), 2)
+for name, M, cp in [("Q2", Matrix([[5, 2, 0], [2, 5, 0], [0, 0, 2]]), lam**3 - 12*lam**2 + 41*lam - 42),
+                    ("Q3", Matrix([[4, 2, 0], [2, 4, 0], [0, 0, 1]]), lam**3 - 9*lam**2 + 20*lam - 12),
+                    ("Q4", diag(3, 2, -1), lam**3 - 4*lam**2 + lam + 6),
+                    ("Q5", Matrix([[3, 1, 0], [1, 3, 0], [0, 0, 2]]), lam**3 - 8*lam**2 + 20*lam - 16)]:
+    check(f"PP07 {name} cp", charpoly(M), cp)
+check("PP07 Q2 v7", Matrix([[5, 2, 0], [2, 5, 0], [0, 0, 2]])*Matrix([1, 1, 0]), Matrix([7, 7, 0]))
+check("PP07 Q5 v4", Matrix([[3, 1, 0], [1, 3, 0], [0, 0, 2]])*Matrix([1, 1, 0]), Matrix([4, 4, 0]))
+check("T-20 Ex4", 2*Matrix([2, -1, 4]) + 3*Matrix([1, 5, -2]) - 2*Matrix([0, 3, 1]), Matrix([7, 7, 0]))
+check("T-23 Ex4", Matrix([[2, -12], [1, -5]])*Matrix([4, 1]), -Matrix([4, 1]))
+check("T-23 Ex6 cp", factor(charpoly(Matrix([[1, 0, 0, 0], [0, 1, 5, -10], [1, 0, 2, 0], [1, 0, 0, 3]]))), factor((lam - 1)**2*(lam - 2)*(lam - 3)))
+At = Matrix([[1, 1, 2], [0, 3, 2], [1, 3, 9]])
+check("T-24 Ex9.4", charpoly(At), lam**3 - 13*lam**2 + 31*lam - 17)
+A24 = Matrix([[1, -2], [3, -4]])
+check("T-24 A^5", A24**5, Matrix([[61, -62], [93, -94]]))
+check("T-24 inv", A24.inv(), -(A24 + 3*eye(2))/2)
+Ps = Matrix([[70, 15, 15], [20, 80, 15], [10, 5, 70]]) / 100
+Ss = Matrix([[7, 0, -2], [10, -1, 1], [4, 1, 1]])
+check("T-24 diag", Ss.inv()*Ps*Ss, diag(1, R(13, 20), R(11, 20)))
+check("T-24 X1", Ps*Matrix([15, 20, 65])/100, Matrix([R(2325, 10000), R(2875, 10000), R(48, 100)]))
+x15 = (Ps**15*Matrix([15, 20, 65])/100).evalf(6)
+assert abs(x15[0] - 0.3333) < 1e-3 and abs(x15[1] - 0.4756) < 1e-3 and abs(x15[2] - 0.1911) < 1e-3
+count += 1
+
 print(f"ALL CHECKS PASSED ({count} checks)")

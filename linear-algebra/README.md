@@ -15,6 +15,7 @@ The course follows Larson, *Elementary Linear Algebra*, chapters 1–7.2, with L
 | [05-eigenvalues-diagonalization.md](05-eigenvalues-diagonalization.md) | Eigenvalues/eigenvectors, eigenspaces, multiplicities, properties, Cayley–Hamilton (verify, inverse, powers), diagonalization, $A^n$ | 25–27 |
 | [06-practice-and-past-papers.md](06-practice-and-past-papers.md) | Spring 2026 midterm fully solved, 50 true/false with reasons, 30 practice problems by type with full solutions, a mock final with answers | all |
 | [07-formula-sheet.md](07-formula-sheet.md) | One-page formula and method sheet | all |
+| [08-problem-sheets-pp05-pp07.md](08-problem-sheets-pp05-pp07.md) | PP05 (span, independence, basis), PP06 (graphics transformations), PP07 (eigenvalue applications) fully solved, plus what teacher notes T-20, T-23, T-24 add | 18–27 |
 
 ## What the exam looks like
 
@@ -50,4 +51,6 @@ Orthogonality, Gram–Schmidt, least squares, inner product spaces and change-of
 
 Built from the lecture PDFs (Lec 2–27), the teacher's notes T-12 and T-13, problem sheets PP01 and PP02, Assignment 3, a photo of the Spring 2026 midterm, and a photo of a true/false quiz, all from the shared class Drive. Course outline and teacher messages are in [the course page](../courses/linear-algebra.md).
 
-Not seen: problem sheets PP03–PP07 and the teacher notes T-20, T-23 and T-24, which were shared only in the class WhatsApp group. Lectures 18–19 (linear combinations, span, independence) were not in the Drive; those topics are covered from the textbook sections they follow. If you can drop PP03–PP07 into the shared folder or this repo, they can be solved and added.
+Added on 22 Dec from the class WhatsApp group: problem sheets PP05, PP06 and PP07 and the teacher notes T-20, T-23 and T-24, all read in full and solved in [file 08](08-problem-sheets-pp05-pp07.md). PP06 and PP07 are the sheets the teacher collected on registers, so they show the expected question style.
+
+Still not seen: PP03 and PP04. WhatsApp says both files are no longer on the phone that received them, so they would have to come from a classmate. Lectures 18–19 (linear combinations, span, independence) were not in the Drive; PP05 now covers those topics with worked answers.
