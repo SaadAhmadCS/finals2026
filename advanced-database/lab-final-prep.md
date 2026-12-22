@@ -1,5 +1,7 @@
 # Advanced Database Systems (CSC316) — Lab Final Prep
 
+> **Short on time? Start with [lab-final-what-to-prepare.md](lab-final-what-to-prepare.md)** — the 5 lab-final topics, what to be able to write for each, one example each, and a study order. This long file has the full worked answers.
+
 Lab final: **Tuesday 22 December 2026**. This file covers every lab that was taught this semester, with the exact syntax, solved examples, all the lab-manual tasks solved, a practice paper with expected outputs, and the mistakes that cost marks.
 
 **What the labs covered (from the lab manuals in the shared Drive):**

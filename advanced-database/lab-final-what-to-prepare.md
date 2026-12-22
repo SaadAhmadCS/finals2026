@@ -1,0 +1,101 @@
+# ADB Lab Final — What to Prepare (short version)
+
+**Lab final: Tuesday 22 December 2026.**
+Topics: the labs after the mids (**Lab 9/13, Lab 10, Lab 11**) plus **one lab from before the mids: Stored Procedures (Lab 7)**. Source: the CR's message in the BCS 6 A › Advance Database WhatsApp group, 21 Dec.
+
+Learn the 5 topics below. For each one, be able to write the 2–3 things listed. Each has one example to copy-practise, and a link to the full worked answers in [lab-final-prep.md](lab-final-prep.md).
+
+---
+
+## 1. Stored procedures with error handling (Oracle APEX) — Lab 7
+Be able to write:
+- a procedure with `IN` parameters that inserts or updates a row,
+- a check that stops bad input with `RAISE_APPLICATION_ERROR(-20001, 'message')`,
+- an `EXCEPTION WHEN NO_DATA_FOUND` block, and how to run it with `BEGIN ... END;`.
+
+```sql
+CREATE OR REPLACE PROCEDURE increase_salary (p_emp_id IN NUMBER, p_pct IN NUMBER) AS
+BEGIN
+  IF p_pct < 0 OR p_pct > 20 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Percentage must be between 0 and 20.');
+  END IF;
+  UPDATE employee SET salary = salary + salary * p_pct / 100 WHERE emp_id = p_emp_id;
+  IF SQL%ROWCOUNT = 0 THEN
+    RAISE_APPLICATION_ERROR(-20002, 'Employee not found.');
+  END IF;
+END;
+/
+BEGIN increase_salary(1, 10); END;
+/
+```
+Full practice: [section 9.2](lab-final-prep.md#92-stored-procedures--exceptions-lab-7) (4 solved tasks). Triggers from the same lab: [section 9.3](lab-final-prep.md#93-triggers-lab-7).
+
+## 2. SQL tables → MongoDB documents (Hackolade) — Labs 9 and 13
+Be able to:
+- turn related SQL tables into one MongoDB document (customer and address as **nested objects**, order items as an **array**),
+- say when to **embed** (small, read together) and when to **reference** (big, shared, grows forever),
+- write a `$jsonSchema` validator, and know the Hackolade steps (New Model → add fields → Forward-Engineering → JSON Schema; Reverse-Engineering → JSON file).
+
+```json
+{ "order_id": 1001, "order_date": "2026-12-20",
+  "customer": { "customer_id": 10, "name": "Ali" },
+  "address":  { "city": "Wah Cantt", "zip": "47040" },
+  "items": [ { "product_id": 101, "name": "Laptop", "price": 150000, "quantity": 1 } ] }
+```
+Full practice: [section 7a, Lab 9 / 13](lab-final-prep.md#7a-post-mid-labs-from-the-portal-lab-9--lab-13-hackolade-and-lab-11-optimization--patterns) (e-commerce, hospital, university, library — all solved).
+
+## 3. SQL → NoSQL design with indexes — Lab 10
+Be able to:
+- map Table → Collection, Row → Document, Column → Field, Primary key → `_id`, Foreign key → reference, JOIN → embed or reference,
+- create the main index types: single, compound, multikey (array), text, unique, sparse, TTL,
+- check an index is used with `.explain("executionStats")` (look for **IXSCAN**, not COLLSCAN).
+
+```js
+db.transactions.createIndex({ account_no: 1, date: -1 })        // compound
+db.products.createIndex({ name: "text" })                        // text search
+db.readings.createIndex({ timestamp: 1 }, { expireAfterSeconds: 604800 })  // TTL
+db.transactions.find({ amount: { $gt: 10000 } }).explain("executionStats")
+```
+Full practice: [section 7](lab-final-prep.md#7-data-modelling-and-indexes-lab-10) (banking, e-commerce, healthcare case studies solved).
+
+## 4. Query optimization and index order — Lab 11
+Be able to:
+- read `explain()`: COLLSCAN (bad), IXSCAN (good), FETCH, SORT (in-memory sort, avoid),
+- put compound index fields in the right order: **Equality → Sort → Range**,
+- explain why a query is still slow (range field before the sort field → SORT stage).
+
+```js
+// Lahore trips in May, most expensive first
+db.trips.createIndex({ city: 1, fare: -1, tripDate: 1 })   // equality, sort, range
+db.trips.find({ city: "Lahore", tripDate: { $gte: ISODate("2026-05-01"), $lte: ISODate("2026-05-31") } })
+        .sort({ fare: -1 }).explain("executionStats")
+```
+Full practice: [section 7a, Lab 11](lab-final-prep.md#lab-11--query-optimization-access-paths-bucket--subset-patterns) (8 tasks solved).
+
+## 5. Bucket and subset patterns — Lab 11
+Be able to:
+- **Bucket:** group many small readings into one document per hour/day/month (IoT, transactions, logistics),
+- **Subset:** keep only the often-used fields in the main document and move big arrays (comments, reviews, history) to another collection.
+
+```js
+// Bucket: one document per device per hour
+{ device_id: "D17", hour: ISODate("2026-12-21T10:00:00Z"), readings: [ { t: ISODate("2026-12-21T10:00:01Z"), value: 23.4 } ], count: 1 }
+// Subset: light main document + separate details
+{ courseId: "C101", title: "DBMS", instructor: "Dr Ahmed" }
+{ courseId: "C101", reviews: [ ... ], videos: [ ... ] }
+```
+Full practice: [section 7a, Lab 11 tasks 2, 3, 5, 8](lab-final-prep.md#lab-11--query-optimization-access-paths-bucket--subset-patterns).
+
+---
+
+## Order to study in the time left
+1. **Procedures (45 min):** write `increase_salary`, `add_doctor` and `show_patient` from memory, then check them against section 9.2.
+2. **Index order + explain (45 min):** do Lab 11 tasks 1, 4, 6 and 7 on paper, then check.
+3. **Bucket and subset (30 min):** do Lab 11 tasks 2 and 3.
+4. **SQL → document + $jsonSchema (45 min):** do the e-commerce Orders document and its validator, then the Lab 13 university task.
+5. **Lab 10 indexes (30 min):** create one of each index type and read one `explain()` output.
+6. **Last 15 min:** the "Common mistakes" list in [section 10](lab-final-prep.md#10-common-mistakes-check-before-you-submit).
+
+You can skip for now: Labs 1–5 as separate topics (basic `find`, aggregation, APEX basics, functions). You still use their syntax inside the tasks above.
+
+After the lab: your group's project viva (if not done yet) — bring your laptop and be ready to show your collections, subset pattern, frequent queries and their indexes.
