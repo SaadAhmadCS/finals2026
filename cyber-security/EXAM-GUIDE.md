@@ -1049,11 +1049,11 @@ Teachers set papers to separate three groups: **easy** questions that every stud
 **Easy.** Which is one-way: hashing or encryption?
 > **Hashing.** Encryption can be reversed with the key.
 
-**Medium.** Alice wants Bob to be sure a message really came from her. Which key does she use, and which key does Bob use?
-> Alice **signs with her private key**. Bob **verifies with Alice's public key**. This gives authenticity, integrity and non-repudiation.
+**Medium.** Alice wants Bob to be sure a message really came from Alice. Which key does she use, and which key does Bob use?
+> Alice **signs with Alice's private key**. Bob **verifies with Alice's public key**. This gives authenticity, integrity and non-repudiation.
 
-**Hard (tricky).** Alice encrypts a secret message with **her own private key** and sends it to Bob. Is the message confidential?
-> **No.** Anyone can decrypt it with **Alice's public key**, which is public. This only proves it came from Alice (authenticity / non-repudiation). For confidentiality she must encrypt with **Bob's public key**.
+**Hard (tricky).** Alice encrypts a secret message with **Alice's own private key** and sends it to Bob. Is the message confidential?
+> **No.** Anyone can decrypt it with **Alice's public key**, which is public. This only proves it came from Alice (authenticity / non-repudiation). For confidentiality Alice must encrypt with **Bob's public key**.
 > **The trap:** "private key" sounds secret, so students say "yes, confidential". **How a topper spots it:** they ask "who can **undo** this?" Whatever one key locks, the other key of the pair unlocks, and the public key is known to everyone.
 
 ### T6. Defense in depth and the six levels
@@ -1164,8 +1164,8 @@ Try each one on paper first, then check.
 > (a) **Transfer**, (b) **Reduce**, (c) **Avoid**, (d) **Accept**.
 
 ### T5. Cryptography
-**5.1** Alice wants only Bob to read her message. Which key does she use? And to prove she sent it?
-> Encrypt with **Bob's public key** (only Bob's private key decrypts) → confidentiality. To prove she sent it, **sign with her own private key**; Bob verifies with Alice's public key → authentication and **non-repudiation**.
+**5.1** Alice wants only Bob to read the message. Which key does she use? And to prove Alice sent it?
+> Encrypt with **Bob's public key** (only Bob's private key decrypts) → confidentiality. To prove Alice sent it, **sign with Alice's own private key**; Bob verifies with Alice's public key → authentication and **non-repudiation**.
 
 **5.2** Give three differences between hashing and encryption.
 > Hashing is **one-way**, encryption is **reversible** with a key. Hashing gives **integrity**, encryption gives **confidentiality**. Hash output has a **fixed length** (SHA-256 = 256 bits); ciphertext length depends on the input.
