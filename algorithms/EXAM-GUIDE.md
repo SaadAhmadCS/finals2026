@@ -12,10 +12,11 @@ The other files in this folder go deeper. Use them as reference: [README](README
 4. [Study plan](#4-study-plan) (includes [going for 50 out of 50](#going-for-50-out-of-50))
 5. [Last-night revision page](#5-last-night-revision-page)
 6. [Practice questions with answers](#6-practice-questions-with-answers)
+7. [Easy, medium and tricky questions](#7-easy-medium-and-tricky-questions) (how toppers spot the traps)
 
 Question wordings in quotes are paraphrased from the real papers and quizzes; the numbers are exact.
 
-Every number in this guide was checked by a script: [verify/exam_guide_checks.py](verify/exam_guide_checks.py) (76 checks, all pass).
+Every number in this guide was checked by a script: [verify/exam_guide_checks.py](verify/exam_guide_checks.py) (104 checks, all pass).
 
 ---
 
@@ -970,7 +971,7 @@ These six topics alone were worth about **35 of 50 marks** in each recent paper.
 
 ### Going for 50 out of 50
 
-DAA is **theory only**: there is no lab exam and no lab marks in this course. So full marks here means full marks in the theory final. The plan above gets you most of the paper; these are the extra steps that turn 40 into 50.
+DAA is **theory only**: there is no lab exam and no lab marks in this course. So full marks here means full marks in the theory final. The plan above gets you most of the paper; these 8 extra steps turn 40 into 50.
 
 1. **Cover all 15 topics, not just the top 7.** A paper with one surprise question (max flow, BFS, MCM) costs 6–10 marks if you skipped it. After Day 3, every topic in §2 should be one you have solved by hand at least once.
 2. **Solve every past question twice.** All three past finals, her four quizzes and §6. The second time, do it closed book and time yourself (3.5 minutes per mark).
@@ -978,7 +979,8 @@ DAA is **theory only**: there is no lab exam and no lab marks in this course. So
 4. **Never leave a "why" or "complexity" part blank.** These are the marks most students drop. The model answers in §2 and §3 are short enough to learn word for word.
 5. **Write the method name and formula at the top of each answer** (for example, "Lomuto partition, last element as pivot" or "c[i][j] = c[i−1][j−1] + 1 if match"). If you make one arithmetic slip, the examiner can see your method was right.
 6. **Learn the "does not apply" cases.** Master theorem on T(n−1), greedy on 0/1 knapsack, topological sort on a graph with a cycle. Her quizzes tested these, and they separate full marks from nearly full.
-7. **Use the last 15 minutes to re-check tables.** One wrong cell early in a DP table spreads to every cell after it.
+7. **Practise the tricky versions.** Teachers add one tricky question to find the toppers. Section [7](#7-easy-medium-and-tricky-questions) has an easy, medium and tricky question for each main topic, with the trap explained.
+8. **Use the last 15 minutes to re-check tables.** One wrong cell early in a DP table spreads to every cell after it.
 
 ### In the exam hall
 1. Read the whole paper (5 minutes). Mark the questions you know.
@@ -1139,3 +1141,187 @@ Total bits = 3·3 + 5·3 + 10·2 + 6·3 + 8·3 + 18·2 = **122**; average = 122 
 ---
 
 *Sources: the three past finals (Spring 2026, Fall 2025, Fall 2024), this term's quizzes 1–4 and the teacher's post-mid lectures, all solved in the files linked above. Rankings are by marks in the past finals; how sure each ranking is depends on whether your section gets a common paper (see §1.2).*
+
+---
+
+## 7. Easy, medium and tricky questions
+
+Teachers build the paper to separate students into groups: an **easy** part that every prepared student gets, a **medium** part that average students get, and one **tricky** part that only toppers get. The tricky part is usually not harder work. It is the **same method with one trap**: an edge case, a tie, a rule that does not apply, or a question that sounds like one topic but is another.
+
+To aim for full marks, do all three levels for each topic. For every hard question below there is a box **"The trap, and how a topper spots it"**. Read those boxes even if you skip the questions; they are the habits that take you from 40 to 50.
+
+All numbers below are checked by the script (104 checks in total).
+
+### 7.1 Huffman coding
+
+**Easy.** Frequencies A 5, B 10, C 15, D 20. Build the Huffman tree and find the average bits per character.
+> Merges: 5 + 10 = 15; then C:15 and the new 15 → 30; then D:20 + 30 = 50.
+> Codes: D 0, C 10, A 110, B 111.
+> Total = 5·3 + 10·3 + 15·2 + 20·1 = 95 bits. **Average = 95 / 50 = 1.9 bits.**
+
+**Medium.** Frequencies are given as percentages: A 30%, B 25%, C 20%, D 15%, E 10%. Find the average code length.
+> Treat the percentages as frequencies out of 100.
+> Merges: 10 + 15 = 25 (E with D). Now the list is C:20, B:25, (25), A:30. Take the two smallest: C:20 and one of the 25s (B, the older one) → 45. Then (25) + A:30 = 55. Then 45 + 55 = 100.
+> Codes: C 00, B 01, E 100, D 101, A 11.
+> **Average = (30·2 + 25·2 + 20·2 + 15·3 + 10·3) / 100 = 225 / 100 = 2.25 bits.**
+
+**Hard (tricky).** (a) Frequencies A 1, B 1, C 2, D 4, E 8. What is the longest code, and the average? (b) Eight characters all have frequency 10. How many bits does Huffman save over a fixed-length code? (c) Is {0, 10, 110, 11} a valid Huffman code?
+> (a) Every merge produces a node equal to the next frequency (1+1 = 2, 2+2 = 4, 4+4 = 8, 8+8 = 16), so the tree is a **long chain**. Codes: E 0, D 10, C 110, A 1110, B 1111. Longest code = **4 bits** (n − 1 for n = 5 characters). Average = 30 / 16 = **1.875 bits**.
+> (b) The tree is perfectly balanced; every code has 3 bits. **Huffman saves nothing** (3 bits = fixed length).
+> (c) **No.** 11 is the start of 110, so it is not prefix-free and cannot come from a Huffman tree.
+
+> **The trap, and how a topper spots it.** Students believe "Huffman always saves bits" and "codes have similar lengths". A topper checks the shape: doubling frequencies give a chain (very unequal lengths), equal frequencies give a balanced tree (no saving). For (c), a topper checks every pair of codes for the prefix rule before answering.
+
+### 7.2 LCS
+
+**Easy.** X = ABC, Y = AC. Find the LCS.
+> 4 × 3 table. **Length 2, LCS = "AC".**
+
+**Medium.** X = ABCBDAB, Y = BDCABA. Find the length and **all** LCSs.
+> Bottom-right cell = **4**. When up and left are equal during traceback, follow **both** branches. **LCSs: BCBA, BCAB, BDAB.**
+
+**Hard (tricky).** X = ABCDGH, Y = AEDFHR. (a) Find the longest common subsequence. (b) Find the longest common **substring**.
+> (a) **ADH, length 3.**
+> (b) No two letters in a row appear together in both strings, so the longest common substring is **1** (a single letter such as A).
+
+> **The trap, and how a topper spots it.** The word changes from "subsequence" to "substring", and the answer changes from 3 to 1. A topper underlines the key word in the question before starting. In the medium question, the trap is the word "all": a student who follows one path gets 1 of 3 answers.
+
+### 7.3 Recurrences
+
+**Easy.** T(n) = T(n − 1) + 1, T(0) = 0.
+> T(n) = T(n − k) + k. Put k = n: **T(n) = n = Θ(n).**
+
+**Medium.** (a) T(n) = T(n/2) + n, T(1) = 1 by iteration. (b) T(n) = 2T(n/2) + √n by the Master theorem.
+> (a) T(n) = n + n/2 + n/4 + … + 2 + 1 = **2n − 1 = Θ(n)** (a halving series adds up to less than 2n).
+> (b) a = 2, b = 2, n^(log₂2) = n. f(n) = √n is smaller by a power of n → case 1 → **Θ(n).**
+
+**Hard (tricky).** (a) T(n) = 2T(n/2) + n / log n. (b) T(n) = T(√n) + 1. (c) T(n) = 0.5·T(n/2) + n.
+> (a) n^(log₂2) = n. f(n) = n / log n is smaller, but only by a log factor, not by a power of n. **The Master theorem does not apply.** (Solved by a recursion tree: level i costs n / (log n − i), which sums to **Θ(n log log n)**.)
+> (b) Not of the form T(n/b). Substitute n = 2ᵐ: S(m) = S(m/2) + 1, so S(m) = Θ(log m), and **T(n) = Θ(log log n)**.
+> (c) a = 0.5 < 1. **The Master theorem needs a ≥ 1**, so it does not apply. (By iteration T(n) = Θ(n).)
+
+> **The trap, and how a topper spots it.** Before using the Master theorem, a topper checks three things: the form is aT(n/b) + f(n), a ≥ 1, and f(n) differs from n^(log_b a) by a **power** of n (not just a log). If any check fails, writing "does not apply, because …" is already worth marks.
+
+### 7.4 Quick sort and merge sort
+
+**Easy.** Merge sort [5, 2, 4, 1]. How many merges?
+> [5 2] [4 1] → [2 5], [1 4] → [1 2 4 5]. **3 merges** (n − 1).
+
+**Medium.** Quick sort [3, 8, 2, 5, 1, 4, 7, 6] with the last element as pivot. Show each partition.
+> | # | Pivot | Array after | Sizes |
+> |---|---|---|---|
+> | 1 | 6 | 3 2 5 1 4 **6** 7 8 | 5 / 2 |
+> | 2 | 4 | 3 2 1 **4** 5 6 7 8 | 3 / 1 |
+> | 3 | 1 | **1** 2 3 4 5 6 7 8 | 0 / 2 |
+> | 4 | 3 | 1 2 **3** 4 5 6 7 8 | 1 / 0 |
+> | 5 | 8 | 1 2 3 4 5 6 7 **8** | 1 / 0 |
+> 5 partitions.
+
+**Hard (tricky).** (a) Quick sort [10, 20, 30, 40, 50] with the last element as pivot. How many partitions and comparisons? (b) Quick sort [7, 7, 7, 7] (Lomuto). Comparisons? (c) Which input is best for quick sort?
+> (a) Every pivot is the largest, so each partition removes only one element: sizes (4, 0), (3, 0), (2, 0), (1, 0). **4 partitions, 4 + 3 + 2 + 1 = 10 comparisons**, the worst case Θ(n²).
+> (b) Every element is ≤ the pivot, so again each split is (n − 1, 0): **3 + 2 + 1 = 6 comparisons**, worst case.
+> (c) An input where every pivot lands in the **middle** (best case Θ(n log n)). Sorted input is the **worst**, not the best.
+
+> **The trap, and how a topper spots it.** For insertion sort a sorted array is the best case, so students assume the same for quick sort. A topper always asks "where does the pivot land?" If it lands at an end every time, it is the worst case. A topper also knows the fix: a random pivot or median-of-three.
+
+### 7.5 Growth rates
+
+**Easy.** Order: n, n², log n, 1.
+> **1 < log n < n < n².**
+
+**Medium.** How many times does the body run? `i = 1; while i ≤ n: (body); i = i * 3`
+> i takes the values 1, 3, 9, …, up to n: **⌊log₃ n⌋ + 1 times = Θ(log n).**
+
+**Hard (tricky).** True or false: (a) 2^(n+1) = O(2ⁿ) (b) 2^(2n) = O(2ⁿ) (c) log(n!) = Θ(n log n) (d) n^(log n) grows faster than 2ⁿ.
+> (a) **True.** 2^(n+1) = 2 · 2ⁿ, only a constant factor 2.
+> (b) **False.** 2^(2n) = 4ⁿ, and 4ⁿ / 2ⁿ = 2ⁿ → ∞.
+> (c) **True.** log(n!) = log 1 + … + log n ≤ n log n, and the top half alone gives ≥ (n/2) log(n/2).
+> (d) **False.** n^(log n) = 2^((log n)²), and (log n)² < n for large n, so 2ⁿ is bigger.
+
+> **The trap, and how a topper spots it.** (a) and (b) look alike, but a constant **added in the exponent** becomes a constant factor, while a constant **multiplied in the exponent** changes the base. A topper rewrites both sides with the same base (here base 2) and compares the exponents.
+
+### 7.6 0/1 knapsack
+
+**Easy.** W = 4. Items (weight, value): (1, 1), (2, 3), (3, 4).
+> **Best value 5, items 1 and 3** (weight 4).
+
+**Medium.** W = 50. Items (10, 60), (20, 100), (30, 120). Compare greedy by value/weight with DP.
+> Ratios: 6, 5, 4. Greedy takes item 1 (10 kg) and item 2 (20 kg); item 3 (30 kg) no longer fits → **greedy value 160**.
+> DP → **220, items 2 and 3** (weight 50).
+> So greedy fails for 0/1 knapsack. (It works for **fractional** knapsack, where you could take 2/3 of item 3 → 240.)
+
+**Hard (tricky).** W = 5. Items (5, 10), (2, 5), (3, 5). Find the best value and the items.
+> Table bottom-right = **10**. The traceback rule gives **{item 1}**. But **{items 2, 3}** also has weight 5 and value 10. **Both are optimal.** Write both.
+
+> **The trap, and how a topper spots it.** When the two options in a cell are **equal** (10 = 5 + K[2][2] = 10), the traceback rule picks one, but another optimal set exists. A topper notices the tie in the cell and mentions both answers. For the medium question, the trap is believing greedy works; a topper answers "greedy fails for 0/1, use DP" with the counter-example.
+
+### 7.7 Heap sort
+
+**Easy.** Is [50, 30, 40, 10, 20] a max-heap?
+> Children of 50: 30, 40 ✓. Children of 30: 10, 20 ✓. **Yes.**
+
+**Medium.** Build a max-heap from [3, 9, 2, 1, 4, 5].
+> i = 3: 2 vs child 5 → swap → [3 9 5 1 4 2]. i = 2: 9 vs 1, 4 ✓. i = 1: 3 vs 9, 5 → swap with 9 → [9 3 5 1 4 2]; 3 vs children 1, 4 → swap with 4 → **[9, 4, 5, 1, 3, 2]**.
+
+**Hard (tricky).** (a) Is [100, 19, 36, 17, 3, 25, 1, 2, 70] a max-heap? (b) Where can the smallest element of a max-heap be? (c) Is an array sorted in descending order always a max-heap?
+> (a) **No.** Position 9 (value 70) is a child of position 4 (value 17), and 70 > 17. Everything near the top looks fine; the error is at the bottom.
+> (b) Only in a **leaf**: positions ⌊n/2⌋ + 1 to n.
+> (c) **Yes.** Every parent comes earlier, so it is bigger or equal.
+
+> **The trap, and how a topper spots it.** Students check only the first two levels. A topper checks **every** parent i from 1 to ⌊n/2⌋ against 2i and 2i + 1, including the last one, where the trap is usually placed.
+
+### 7.8 Maximum flow
+
+**Easy.** s→a capacity 5, a→t capacity 3. Max flow?
+> One path; bottleneck = **3**.
+
+**Medium.** s→a 4, s→b 3, a→b 2, a→t 2, b→t 5.
+> Paths: s→a→t (2), s→b→t (3), s→a→b→t (2). **Max flow 7.** Min cut {s}: 4 + 3 = 7 ✓.
+
+**Hard (tricky).** s→a 1, s→b 1, a→b 1, a→t 1, b→t 1. Suppose the first path found is s→a→b→t. Find the max flow.
+> After s→a→b→t (1): s→a, a→b, b→t are full. s→b still has 1, but b→t is full.
+> In the **residual graph** there is a backward edge b→a (capacity 1). Path **s→b→a→t** (1) uses it: it "cancels" the flow on a→b.
+> **Max flow = 2.**
+
+> **The trap, and how a topper spots it.** Without backward edges a student stops at 1. A topper always draws the residual graph with backward edges, and checks the answer against a cut ({s}: 1 + 1 = 2). If flow < cut capacity, keep searching.
+
+### 7.9 BFS, DFS and topological sort
+
+**Easy.** Path graph A–B–C–D. BFS from A?
+> **A, B, C, D.**
+
+**Medium.** Directed edges A→B, A→C, B→D, C→D, D→E. Give a topological order.
+> A has no incoming edge → A. Then B and C → D → E. **A, B, C, D, E** (A, C, B, D, E is also correct).
+
+**Hard (tricky).** (a) Add the edge E→B to the medium graph. Topological order? (b) Undirected edges A–B, C–D. BFS from A visits which vertices?
+> (a) B→D→E→B is a **cycle**. A graph with a cycle has **no topological order**. Say so; that is the answer.
+> (b) Only **A, B**. C and D are in another component. A full traversal must restart BFS from an unvisited vertex.
+
+> **The trap, and how a topper spots it.** The question expects an order, so students force one. A topper first checks the conditions: topological sort needs a DAG (no cycles), and one BFS covers only one connected component.
+
+### 7.10 Matrix chain multiplication
+
+**Easy.** A1 10×30, A2 30×5, A3 5×60. Which order is cheaper?
+> (A1A2)A3 = 10·30·5 + 10·5·60 = 1500 + 3000 = **4500**.
+> A1(A2A3) = 30·5·60 + 10·30·60 = 9000 + 18000 = 27000.
+> **(A1A2)A3, 4500 multiplications.**
+
+**Medium.** p = ⟨2, 3, 4, 5⟩. Find m[1][3].
+> m[1][2] = 24, m[2][3] = 60. m[1][3] = min(0 + 60 + 2·3·5 = 90, 24 + 0 + 2·4·5 = **64**). **64, ((A1A2)A3).**
+
+**Hard (tricky).** (a) Can A (10×20) be multiplied by B (30×40)? (b) In how many ways can 4 matrices be parenthesised? 5 matrices?
+> (a) **No.** The inner sizes (20 and 30) must be equal.
+> (b) The Catalan numbers: **5 ways** for 4 matrices, **14** for 5. This is why brute force is exponential and DP (Θ(n³)) is used.
+
+> **The trap, and how a topper spots it.** A topper checks that the sizes chain correctly (columns of one = rows of the next) before computing anything, and knows the "number of parenthesisations grows exponentially" line, which is the usual "why DP" answer for MCM.
+
+### 7.11 What makes a question "tricky": the general list
+
+1. **A rule that does not apply:** Master theorem on T(n − 1), a < 1 or a log gap; greedy on 0/1 knapsack; topological sort on a cycle.
+2. **Edge cases:** sorted or all-equal input for quick sort; an empty string in LCS (answer 0); an item heavier than W; W = 0.
+3. **Ties:** two LCSs, two optimal knapsack sets, equal frequencies in Huffman. Mention all answers.
+4. **One changed word:** subsequence vs substring, first vs last pivot, max-heap vs min-heap, ascending vs descending.
+5. **Hidden steps:** backward edges in max flow, restarting BFS for other components, the regularity check in Master case 3.
+6. **Reverse questions:** "Is this a valid heap?", "Is this a prefix code?", "Which input is the worst case?"
+
+**Topper's habit:** before you start any question, spend 30 seconds asking "Does the method's condition hold here? Is there a tie, an edge case or a changed word?"
