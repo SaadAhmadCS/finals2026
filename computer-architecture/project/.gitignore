@@ -1,0 +1,5 @@
+sim/*.vvp
+sim/*.vcd
+sim/*.state
+sim/*.golden
+sim/*.mem

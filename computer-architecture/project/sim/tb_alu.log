@@ -1,0 +1,16 @@
+ERROR: ../rtl/instruction_memory.v:14: $readmemh: Unable to open program.mem for reading.
+=== ALU unit test ===
+  PASS ctl=0000 A=0000f0f0 B=00000ff0 -> 000000f0 Z=0
+  PASS ctl=0001 A=0000f000 B=0000000f -> 0000f00f Z=0
+  PASS ctl=0010 A=00000005 B=0000000a -> 0000000f Z=0
+  PASS ctl=0010 A=ffffffff B=00000001 -> 00000000 Z=1
+  PASS ctl=0110 A=0000000a B=00000005 -> 00000005 Z=0
+  PASS ctl=0110 A=00000007 B=00000007 -> 00000000 Z=1
+  PASS ctl=0111 A=fffffffd B=00000002 -> 00000001 Z=0
+  PASS ctl=0111 A=00000002 B=fffffffd -> 00000000 Z=1
+  PASS ctl=1100 A=00000000 B=00000000 -> ffffffff Z=0
+  PASS ctl=0011 A=00000000 B=00000078 -> 00000780 Z=0
+  PASS ctl=0100 A=00000000 B=12345678 -> 00001234 Z=0
+  PASS ctl=0101 A=00000000 B=00001234 -> 12340000 Z=0
+ALU: ALL 12 CHECKS PASSED
+../tb/tb_alu.v:33: $finish called at 12000 (1ps)

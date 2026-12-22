@@ -1,0 +1,10 @@
+ERROR: ../rtl/instruction_memory.v:14: $readmemh: Unable to open program.mem for reading.
+=== Register file + data memory unit test ===
+  PASS rf $t0 after write = 0000cafe
+  PASS rf $zero stays 0 = 00000000
+  PASS rf $t1 not written = 00000000
+  PASS dmem before clock edge = 00000000
+  PASS dmem Mem[12] after edge = 00000037
+  PASS dmem MemRead=0 gives 0 = 00000000
+MEMORIES: ALL 6 CHECKS PASSED
+../tb/tb_memories.v:36: $finish called at 47000 (1ps)

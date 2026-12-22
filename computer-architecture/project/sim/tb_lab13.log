@@ -1,0 +1,42 @@
+WARNING: ../rtl/instruction_memory.v:14: $readmemh(lab13_table3.mem): Not enough words in the file for the requested range [0:255].
+VCD info: dumpfile lab13.vcd opened for output.
+=== Lab 13 Table 3 program ===
+cycle  PC        instr     assembly                      | write-back
+-----  --------  --------  ----------------------------- | ----------
+    0  00000000  20080005  addi $t0, $zero, 5	| $t0 <= 5
+    1  00000004  2009000a  addi $t1, $zero, 10	| $t1 <= 10
+    2  00000008  01095020  add  $t2, $t0, $t1	| $t2 <= 15
+    3  0000000c  01285822  sub  $t3, $t1, $t0	| $t3 <= 5
+    4  00000010  01096024  and  $t4, $t0, $t1	| $t4 <= 0
+    5  00000014  01096825  or   $t5, $t0, $t1	| $t5 <= 15
+    6  00000018  0109702a  slt  $t6, $t0, $t1	| $t6 <= 1
+    7  0000001c  ac0a0004  sw   $t2, 4($zero)	| Mem[4] <= 15
+    8  00000020  8c0f0004  lw   $t7, 4($zero)	| $t7 <= 15
+    9  00000024  11ea0001  beq  $t7, $t2, 1	| PC -> 0000002c
+   10  0000002c  11090001  beq  $t0, $t1, 1
+   11  00000030  20110007  addi $s1, $zero, 7	| $s1 <= 7
+   12  00000034  2112fff8  addi $s2, $t0, -8	| $s2 <= -3
+   13  00000038  0240982a  slt  $s3, $s2, $zero	| $s3 <= 1
+   14  0000003c  08000011  j    0x00000044	| PC -> 00000044
+   15  00000044  ac120008  sw   $s2, 8($zero)	| Mem[8] <= -3
+HALT reached at PC = 0x00000048 after 16 clock cycles (1 instruction per cycle)
+--- results (Lab 13 Table 3) ---
+  PASS  $t0   = 5 (0x00000005)
+  PASS  $t1   = 10 (0x0000000a)
+  PASS  $t2   = 15 (0x0000000f)
+  PASS  $t3   = 5 (0x00000005)
+  PASS  $t4   = 0 (0x00000000)
+  PASS  $t5   = 15 (0x0000000f)
+  PASS  $t6   = 1 (0x00000001)
+  PASS  $t7   = 15 (0x0000000f)
+  PASS  $s0   = 0 (0x00000000)
+  PASS  $s1   = 7 (0x00000007)
+  PASS  $s2   = -3 (0xfffffffd)
+  PASS  $s3   = 1 (0x00000001)
+  PASS  Mem[4] = 15 (0x0000000f)
+  PASS  Mem[8] = -3 (0xfffffffd)
+  PASS  PC = 0x00000048
+==================================================
+ALL 15 CHECKS PASSED
+==================================================
+../tb/tb_lab13.v:18: $finish called at 166000 (1ps)

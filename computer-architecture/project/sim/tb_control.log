@@ -1,0 +1,25 @@
+ERROR: ../rtl/instruction_memory.v:14: $readmemh: Unable to open program.mem for reading.
+=== Control unit + ALU control unit test ===
+  PASS add  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS sub  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0110
+  PASS and  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0000
+  PASS or   RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0001
+  PASS nor  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=1100
+  PASS slt  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0111
+  PASS sll  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0011
+  PASS srl  RegDst=01 ALUSrc=0 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0100
+  PASS jr   RegDst=00 ALUSrc=0 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=1 ZeroExt=0 ALUctl=0010
+  PASS lw   RegDst=00 ALUSrc=1 MemtoReg=01 RegWrite=1 MemRead=1 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS sw   RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=1 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS beq  RegDst=00 ALUSrc=0 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=0 Branch=1 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0110
+  PASS bne  RegDst=00 ALUSrc=0 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=0 Branch=0 BranchNE=1 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0110
+  PASS addi RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS slti RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0111
+  PASS andi RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=1 ALUctl=0000
+  PASS ori  RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=1 ALUctl=0001
+  PASS lui  RegDst=00 ALUSrc=1 MemtoReg=00 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0101
+  PASS j    RegDst=00 ALUSrc=0 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=1 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS jal  RegDst=10 ALUSrc=0 MemtoReg=10 RegWrite=1 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=1 JumpReg=0 ZeroExt=0 ALUctl=0010
+  PASS bad  RegDst=00 ALUSrc=0 MemtoReg=00 RegWrite=0 MemRead=0 MemWrite=0 Branch=0 BranchNE=0 Jump=0 JumpReg=0 ZeroExt=0 ALUctl=0010
+CONTROL: ALL 21 CHECKS PASSED
+../tb/tb_control.v:50: $finish called at 21000 (1ps)
