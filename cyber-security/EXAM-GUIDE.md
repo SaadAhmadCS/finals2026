@@ -1049,7 +1049,7 @@ Teachers set papers to separate three groups: **easy** questions that every stud
 **Easy.** Which is one-way: hashing or encryption?
 > **Hashing.** Encryption can be reversed with the key.
 
-**Medium.** Alice wants Bob to be sure a message really came from Alice. Which key does she use, and which key does Bob use?
+**Medium.** Alice wants Bob to be sure a message really came from Alice. Which key does Alice use, and which key does Bob use?
 > Alice **signs with Alice's private key**. Bob **verifies with Alice's public key**. This gives authenticity, integrity and non-repudiation.
 
 **Hard (tricky).** Alice encrypts a secret message with **Alice's own private key** and sends it to Bob. Is the message confidential?
@@ -1164,7 +1164,7 @@ Try each one on paper first, then check.
 > (a) **Transfer**, (b) **Reduce**, (c) **Avoid**, (d) **Accept**.
 
 ### T5. Cryptography
-**5.1** Alice wants only Bob to read the message. Which key does she use? And to prove Alice sent it?
+**5.1** Alice wants only Bob to read the message. Which key does Alice use? And to prove Alice sent it?
 > Encrypt with **Bob's public key** (only Bob's private key decrypts) → confidentiality. To prove Alice sent it, **sign with Alice's own private key**; Bob verifies with Alice's public key → authentication and **non-repudiation**.
 
 **5.2** Give three differences between hashing and encryption.
