@@ -108,6 +108,27 @@ Full practice: [section 7a, Lab 11 tasks 2, 3, 5, 8](lab-final-prep.md#lab-11--q
 
 ---
 
+## Every task in the 5 lab PDFs → where its answer is
+| PDF | Task | Answer (in lab-final-prep.md) |
+|---|---|---|
+| Lab 7 | Solved examples 1–10 (malaria patients, pocket money, distinction, add_employee, delete by gender, divide, salary triggers, course audit, compound trigger) | [9.2](lab-final-prep.md#92-stored-procedures--exceptions-lab-7) and [9.3](lab-final-prep.md#93-triggers-lab-7) |
+| Lab 7 | Task Set 1: 1 add_doctor · 2 show patient · 3 count by diagnosis · 4 increase salary 0–20% | [9.2 → Task Set 1](lab-final-prep.md#92-stored-procedures--exceptions-lab-7) |
+| Lab 7 | Task 2: 5 negative salary · 6 salary audit · 7 lock course number · 8 patient delete audit · 9 credit hours 1–6 | [9.3 → Task 2](lab-final-prep.md#93-triggers-lab-7) |
+| Lab 9 | Scenario 1 Q1 SQL model (6 tables, 5 relationships) | [SQL DDL](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 9 | Scenario 1 Q2 Orders document · Q3 mapping · Q4 visualize · Q5 forward-engineer JSON Schema · Q6 reverse-engineer JSON | [Lab 9 / 13 → Scenario 1](lab-final-prep.md#lab-9--13--relational--document-model-in-hackolade) |
+| Lab 9 | Scenario 2 Tasks 1–6 (appointments, doctor schedule, prescriptions, lab reports, billing, departments) | decisions: [Scenario 2 table](lab-final-prep.md#lab-9--13--relational--document-model-in-hackolade); documents: [sample documents](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 9 | Scenario 2 Task 7 reverse engineering · Task 8 JSON Schema | [Scenario 2](lab-final-prep.md#lab-9--13--relational--document-model-in-hackolade) + `hospital_export` in [sample documents](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 10 | Task 1 Banking (collections, embed vs reference, 4+ indexes, >10,000 query, last 10, explain) | [Lab 10 tasks](lab-final-prep.md#lab-10-tasks--model-answers) + customer/transactions documents in [sample documents](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 10 | Task 2 E-commerce (schema, text/compound/multikey indexes, keyword/price/history queries, trade-offs) | [Lab 10 tasks](lab-final-prep.md#lab-10-tasks--model-answers) + documents in [sample documents](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 10 | Task 3 Healthcare (records + time-series, TTL, compound patient_id+timestamp, latest/abnormal readings) | [Lab 10 tasks](lab-final-prep.md#lab-10-tasks--model-answers) + documents in [sample documents](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13) |
+| Lab 11 | Worked case studies (university, e-commerce, hospital, banking bucket, course subset) | [Lab 11](lab-final-prep.md#lab-11--query-optimization-access-paths-bucket--subset-patterns) |
+| Lab 11 | Tasks 1–8 (trips index, social subset, IoT bucket, food delivery index, HR subset, news index, slow price/rating query, logistics bucket) | [Lab 11 → tasks 1–8](lab-final-prep.md#lab-11--query-optimization-access-paths-bucket--subset-patterns) |
+| Lab 13 | Solved Q1–Q6 and hospital Tasks 1–8 (same as Lab 9) | same rows as Lab 9 above |
+| Lab 13 | New Task 1 University SQL → document | SQL DDL in [code](lab-final-prep.md#code-for-every-remaining-task-labs-9-10-13); document + mapping in [Lab 13 new tasks](lab-final-prep.md#lab-9--13--relational--document-model-in-hackolade) |
+| Lab 13 | New Task 2 Courses ↔ Instructors embed vs reference · Task 3 library reverse engineering · Task 4 validation + 5 test documents | [Lab 13 new tasks](lab-final-prep.md#lab-9--13--relational--document-model-in-hackolade) |
+
+---
+
 ## Order to study in the time left
 1. **Procedures + triggers (1 hour):** write `increase_salary`, `add_doctor` and `show_patient` from memory, then the salary-audit and credit-hours triggers; check against sections 9.2 and 9.3.
 2. **Index order + explain (45 min):** do Lab 11 tasks 1, 4, 6 and 7 on paper, then check.

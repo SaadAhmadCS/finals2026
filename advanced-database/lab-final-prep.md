@@ -562,6 +562,165 @@ Worked answers in the manual: `find({department:"CS", city:"Lahore"}).sort({cgpa
 7. *Why `find({ price: { $gt: 1000 } }).sort({ rating: -1 })` is slow:* with `{ price: 1 }` or `{ price: 1, rating: -1 }` the range on price comes first, so results aren't in rating order and MongoDB adds an in-memory **SORT** (expensive, memory-limited). Better index per ESR: `{ rating: -1, price: 1 }` → walks the index in rating order and filters price on the index keys (no SORT). Check with `explain` that the SORT stage disappeared.
 8. *Logistics, a scan every minute per shipment → daily buckets.* `{ shipment_id: "SH9", day: "2026-12-21", scans: [ { t: ISODate(...), location: "Rawalpindi Hub", status: "In transit" } ], count: 1440, lastStatus: "In transit" }` + `createIndex({ shipment_id: 1, day: 1 })` — max 1,440 scans per document, one read per shipment per day, `lastStatus` gives the current status without reading the array.
 
+### Code for every remaining task (Labs 9, 10, 13)
+These fill in the parts above that were described in words. The SQL was checked by creating the tables in a test database; the MongoDB code was syntax-checked.
+
+**Lab 9 Scenario 1 Q1 — SQL model** (in Hackolade: target MySQL; or Forward-Engineering → DDL script produces this):
+```sql
+CREATE TABLE Customers (
+  customer_id INT PRIMARY KEY,
+  name        VARCHAR(100) NOT NULL,
+  email       VARCHAR(100),
+  phone       VARCHAR(20)
+);
+CREATE TABLE Addresses (
+  address_id  INT PRIMARY KEY,
+  customer_id INT NOT NULL,
+  city        VARCHAR(50),
+  zip         VARCHAR(10),
+  country     VARCHAR(50),
+  FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+CREATE TABLE Categories (
+  category_id   INT PRIMARY KEY,
+  category_name VARCHAR(50) NOT NULL
+);
+CREATE TABLE Products (
+  product_id  INT PRIMARY KEY,
+  name        VARCHAR(100) NOT NULL,
+  price       DECIMAL(10,2) NOT NULL,
+  category_id INT NOT NULL,
+  FOREIGN KEY (category_id) REFERENCES Categories(category_id)
+);
+CREATE TABLE Orders (
+  order_id    INT PRIMARY KEY,
+  customer_id INT NOT NULL,
+  order_date  DATE NOT NULL,
+  FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+CREATE TABLE OrderItems (
+  order_item_id INT PRIMARY KEY,
+  order_id      INT NOT NULL,
+  product_id    INT NOT NULL,
+  quantity      INT NOT NULL CHECK (quantity >= 1),
+  FOREIGN KEY (order_id)   REFERENCES Orders(order_id),
+  FOREIGN KEY (product_id) REFERENCES Products(product_id)
+);
+```
+
+**Lab 13 Task 1 — University SQL model:**
+```sql
+CREATE TABLE Departments (
+  dept_id   INT PRIMARY KEY,
+  dept_name VARCHAR(50) NOT NULL
+);
+CREATE TABLE Students (
+  student_id INT PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL,
+  email      VARCHAR(100)
+);
+CREATE TABLE Courses (
+  course_id    INT PRIMARY KEY,
+  title        VARCHAR(100) NOT NULL,
+  credit_hours INT NOT NULL,
+  dept_id      INT NOT NULL,
+  FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+);
+CREATE TABLE Enrollments (
+  enrollment_id INT PRIMARY KEY,
+  student_id    INT NOT NULL,
+  course_id     INT NOT NULL,
+  semester      VARCHAR(10) NOT NULL,
+  grade         VARCHAR(2),
+  FOREIGN KEY (student_id) REFERENCES Students(student_id),
+  FOREIGN KEY (course_id)  REFERENCES Courses(course_id)
+);
+CREATE TABLE Addresses (
+  address_id INT PRIMARY KEY,
+  student_id INT NOT NULL,
+  city       VARCHAR(50),
+  zip        VARCHAR(10),
+  FOREIGN KEY (student_id) REFERENCES Students(student_id)
+);
+```
+
+**Lab 9 Scenario 2 Tasks 1–7 and Lab 10 Tasks 1–3 — sample documents and queries:**
+```js
+// ---- Lab 9 Scenario 2 (hospital) ----
+// Task 1: patient with embedded appointments
+db.patients.insertOne({
+  patient_id: 1, name: "Ayesha Khan", date_of_birth: ISODate("1998-04-12"), gender: "female", phone: "0300-1111111",
+  address: { city: "Wah Cantt", zip: "47040" },
+  appointments: [
+    { appointment_id: 501, appointment_date: ISODate("2026-12-20T10:00:00Z"), status: "completed", reason: "Fever",
+      doctor: { doctor_id: 11, name: "Dr. Hamid" }, department: { department_id: 1, name: "General Medicine" } },
+    { appointment_id: 502, appointment_date: ISODate("2026-12-28T11:30:00Z"), status: "booked", reason: "Skin rash",
+      doctor: { doctor_id: 12, name: "Dr. Sana" }, department: { department_id: 2, name: "Dermatology" } }
+  ]
+})
+// Task 2: doctor with weekly schedule (array of objects)
+db.doctors.insertOne({
+  doctor_id: 11, name: "Dr. Hamid", specialty: "General Medicine", department_id: 1,
+  schedule: [ { day: "Mon", start_time: "09:00", end_time: "13:00" },
+              { day: "Wed", start_time: "14:00", end_time: "18:00" } ]
+})
+// Task 3: prescriptions referenced, medicines embedded
+db.prescriptions.insertOne({
+  prescription_id: 9001, patient_id: 1, appointment_id: 501, doctor_id: 11, issued_on: ISODate("2026-12-20"),
+  medicines: [ { medicine_name: "Paracetamol", dosage: "500 mg twice a day", quantity: 10, days: 5 },
+               { medicine_name: "ORS", dosage: "1 sachet after each loose motion", quantity: 6, days: 3 } ]
+})
+// Task 4: lab reports referenced
+db.lab_reports.insertOne({
+  report_id: 7001, patient_id: 1, test_type: "CBC", test_date: ISODate("2026-12-20"), ordered_by: 11,
+  results: [ { parameter: "Hemoglobin", value: 12.1, unit: "g/dL", reference_range: { min: 12, max: 16 } },
+             { parameter: "WBC", value: 11.5, unit: "x10^9/L", reference_range: { min: 4, max: 11 } } ]
+})
+// Task 5: bills referenced, charges + payments embedded in each bill
+db.bills.insertOne({
+  bill_id: 3001, patient_id: 1, issued_on: ISODate("2026-12-20"), status: "partial",
+  charges:  [ { description: "Consultation", amount: 1500 }, { description: "CBC test", amount: 800 } ],
+  payments: [ { payment_id: 1, paid_on: ISODate("2026-12-20"), amount: 1500, method: "cash" } ]
+})
+// Task 6: departments reference doctors
+db.departments.insertOne({ department_id: 1, name: "General Medicine",
+  doctor_ids: [11, 13], doctors: [ { doctor_id: 11, name: "Dr. Hamid" }, { doctor_id: 13, name: "Dr. Ali" } ] })
+// Task 7: the JSON export to reverse-engineer (save as hospital_export.json, without "db.insertOne")
+const hospital_export = {
+  patient_id: 2, name: "Ali Ahmed", gender: "male",
+  appointments: [ { appointment_id: 601, appointment_date: "2026-12-21", doctor: { doctor_id: 11, name: "Dr. Hamid" } } ],
+  prescriptions: [ { prescription_id: 9002, medicines: [ { medicine_name: "Amoxicillin", dosage: "250 mg", quantity: 15 } ] } ],
+  lab_reports: [ { report_id: 7002, test_type: "X-Ray", result: "Normal" } ],
+  billing: { bills: [ { bill_id: 3002, total: 3000, payments: [ { amount: 3000, method: "card" } ] } ] }
+};
+// Useful queries on this model
+db.patients.find({ "appointments.status": "booked" }, { name: 1, "appointments.$": 1 })
+db.prescriptions.find({ patient_id: 1 }).sort({ issued_on: -1 })
+db.bills.aggregate([ { $match: { patient_id: 1 } }, { $project: { bill_id: 1, total: { $sum: "$charges.amount" }, paid: { $sum: "$payments.amount" } } } ])
+
+// ---- Lab 10 Task 1 (banking) ----
+db.customers.insertOne({ _id: 1, name: "Ali Khan", cnic: "37405-0000000-1", phone: "0300-2222222",
+  accounts: [ { account_no: "PK001", type: "savings", balance: 250000 }, { account_no: "PK002", type: "current", balance: 40000 } ] })
+db.transactions.insertMany([
+  { account_no: "PK001", customer_id: 1, type: "deposit",    amount: 15000, date: ISODate("2026-12-01T10:00:00Z") },
+  { account_no: "PK001", customer_id: 1, type: "withdrawal", amount: 5000,  date: ISODate("2026-12-03T12:00:00Z") },
+  { account_no: "PK002", customer_id: 1, type: "transfer",   amount: 20000, date: ISODate("2026-12-05T09:30:00Z"), to_account: "PK777" }
+])
+// ---- Lab 10 Task 2 (e-commerce) ----
+db.users.insertOne({ _id: 7, name: "Sara", email: "sara@example.com", address: { city: "Lahore" } })
+db.products.insertOne({ _id: 101, name: "Wireless Headphones", description: "Bluetooth over-ear headphones", category: "Electronics", price: 8500, avg_rating: 4.4, review_count: 2 })
+db.orders.insertOne({ _id: 5001, user_id: 7, order_date: ISODate("2026-12-10"), status: "delivered",
+  items: [ { product_id: 101, name: "Wireless Headphones", price: 8500, qty: 1 } ], total: 8500 })
+db.reviews.insertOne({ product_id: 101, user_id: 7, rating: 5, text: "Great sound", date: ISODate("2026-12-12") })
+db.reviews.aggregate([ { $group: { _id: "$product_id", reviews: { $sum: 1 } } }, { $sort: { reviews: -1 } }, { $limit: 5 } ]) // most reviewed
+// ---- Lab 10 Task 3 (healthcare) ----
+db.patients.insertOne({ _id: 12, name: "Usman", age: 54, assigned_doctor_id: 3,
+  recent_visits: [ { date: ISODate("2026-12-15"), diagnosis: "Hypertension", doctor_id: 3 } ] })
+db.readings.insertOne({ patient_id: 12, timestamp: ISODate("2026-12-22T02:00:00Z"), heart_rate: 128, bp_sys: 150, bp_dia: 95 })
+db.patients.find({ assigned_doctor_id: 3 }, { name: 1 })                      // doctor-wise patient list
+db.readings.find({ patient_id: 12 }).sort({ timestamp: -1 }).limit(5)          // latest readings
+```
+
 ### 7b. Other post-mid MongoDB topics (in case a task uses them)
 The Drive only has the manuals up to Lab 10, so these come from the post-mid lectures (11–13) rather than a manual.
 ```js
