@@ -2,7 +2,7 @@
 
 **Who this is for:** you, if you feel you know nothing about this course and want the most marks in the final for the hours you have.
 
-**How to use it:** read Part 1 (10 minutes). Then do the topics in Part 2 **in the order given**, because they are sorted by how many marks they carried. Each topic tells you what it is, how the exam asks it, how to answer, one model answer, and the mistakes that lose marks. Part 3 has short definitions. Part 4 is the study plan. Part 5 is the one page for the last night. Part 6 is the **lab final** (and the project viva). Practice questions with answers are at the very end.
+**How to use it:** read Part 1 (10 minutes). Then do the topics in Part 2 **in the order given**, because they are sorted by how many marks they carried. Each topic tells you what it is, how the exam asks it, how to answer, one model answer, and the mistakes that lose marks. Part 3 has short definitions. Part 4 is the study plan. Part 5 is the one page for the last night. Part 6 is the **lab final** (and the project viva). Part 7 gives **easy, medium and hard (tricky)** questions for every topic, with the traps explained, because the paper is set to separate average students from toppers. More practice questions with answers are at the very end.
 
 **The other files in this folder are your reference.** This guide does not replace them; it tells you which parts matter most.
 - [`01-past-final-solved.md`](01-past-final-solved.md): the only past final we have, fully solved.
@@ -36,6 +36,7 @@ Every number in this guide was checked by running [`lab/exam_guide_checks.py`](l
 - [Part 4. Study plan](#part-4-study-plan)
 - [Part 5. Last-night revision page](#part-5-last-night-revision-page)
 - [Part 6. Lab final: how to get full marks](#part-6-lab-final-how-to-get-full-marks)
+- [Part 7. Easy, medium and hard (tricky) questions by topic](#part-7-easy-medium-and-hard-tricky-questions-by-topic)
 - [Practice questions with answers](#practice-questions-with-answers)
 
 ---
@@ -763,6 +764,7 @@ The final date was not announced when this was written. Pick the plan that fits 
 - Evening: **T10** and re-solve the past final's Q4 case study without looking at the answer. Then check.
 
 **Day 3 (about 6 hours): exam practice**
+- First hour: **Part 7**. Answer the easy and medium questions aloud; for each hard one, say the trap before reading the answer.
 - Morning: **Part 3** definitions. Cover the answers and say them aloud. Then **T11** and **T12** one-liners.
 - Afternoon: sit **Mock Final A** from [`02-practice-papers.md`](02-practice-papers.md) in 3 hours, timed, on paper.
 - Evening: mark it with the answers. Re-read only the topics where you lost marks. Then the practice questions at the end of this file.
@@ -980,6 +982,137 @@ For the **project viva** (10 MCQs, 10 marks), go through all 100 NSCT MCQs in [`
 
 **L6.** Classify: admissions notice, staff duty roster, student attendance with phone numbers, MFA recovery code.
 > **Public**, **Internal**, **Confidential**, **Restricted**.
+
+---
+
+# Part 7. Easy, medium and hard (tricky) questions by topic
+
+Teachers set papers to separate three groups: **easy** questions that every student who studied can answer, **medium** questions for average students, and **hard or tricky** questions that only toppers get right. To get full marks you must collect all three. This part gives you one of each for every major topic, with answers. For each hard question it shows **the trap** and **how a topper spots it**.
+
+## 7.1 How hard questions trick students (learn these habits)
+1. **Read the small words.** "**not**", "**only**", "**first**", "**independent**", "**best**", "**which CIA property is hit first**". One word changes the answer.
+2. **Check the type, not the count.** Two biometrics are still one factor type. Two firewalls from one vendor with one password are not independent layers.
+3. **Spot the distractor.** A story may mention encryption, a firewall or a big number that has nothing to do with the question. Ask: what does this question actually ask?
+4. **Match the control to the weakness.** The right control fixes **that** weakness or protects **that** CIA property.
+5. **In numericals, compare the right two numbers.** Compare the control's cost with the **loss it removes**, not always with the whole risk.
+6. **Write the reason.** Tricky questions usually give marks for the "why", not the one-word answer.
+
+## 7.2 Questions by topic
+
+### T1. Authentication and biometrics
+**Easy.** Name the four authentication factors with one example each.
+> Know (password), have (phone OTP, ATM card), are (fingerprint), do (voice, typing rhythm).
+
+**Medium.** A website asks for a password and then the answer to "What is your pet's name?". Is this 2FA? Why?
+> **No.** Both are **something you know**. 2FA needs two **different** factor types. It is still single-factor authentication, done twice.
+
+**Hard (tricky).** A bank's app unlocks with **fingerprint + face recognition**. The bank calls it "multi-factor authentication". Is it?
+> **No, not in the strict sense.** Both are **something you are** (biometrics), so it is **one factor type** used twice (called multi-modal biometrics). True MFA would add a different type, e.g. a PIN (know) or the registered phone (have).
+> **The trap:** "two checks" sounds like MFA. **How a topper spots it:** they sort each check into its factor type before answering, and count types, not checks.
+
+### T2. Vulnerability, threat, control
+**Easy.** Is a default password a vulnerability or a threat?
+> A **vulnerability** (a weakness). The attacker who uses it is the threat.
+
+**Medium.** An employee left the company, but their account was never disabled. Two weeks later the account was used to delete project files. Give one vulnerability, one threat, one control.
+> Vulnerability: **no deprovisioning** (account of a departed employee still active). Threat: former employee (or anyone with their password) deletes files → **integrity and availability** lost. Control: offboarding procedure that **disables accounts on the last day**, plus regular access reviews and backups.
+
+**Hard (tricky).** A hospital encrypts its patient database with strong AES. Ransomware then encrypts the whole server and the hospital cannot open any records for three days. Which CIA property was hit, and what is the best control?
+> **Availability** was hit (records could not be used), not confidentiality. The best control is **offline (or immutable) backups with tested recovery**, plus patching and email filtering. Stronger encryption of the database would not help at all.
+> **The trap:** the word "encrypts" pulls students towards confidentiality and "use better encryption". **How a topper spots it:** they ask "what did the victim lose?" Here they lost **access**, so availability, and the control must restore access.
+
+### T3. Firewalls, DMZ, IDS/IPS, antivirus
+**Easy.** What is the difference between an IDS and an IPS?
+> An IDS **detects and alerts**; an IPS sits in the traffic path and **blocks**.
+
+**Medium.** Can a packet-filtering firewall stop SQL injection typed into a website's form? What should be used?
+> **No.** A packet filter only reads headers (IP, port, protocol); the SQL injection is inside the **content** of normal port 80/443 traffic. Use a **WAF**, and fix the code with **parameterised queries**.
+
+**Hard (tricky).** A company's stateful firewall allows HTTPS on port 443. An attacker sends malware inside an HTTPS download. Does the stateful firewall stop it?
+> **No.** The download is a legitimate, allowed session on port 443, and a stateful firewall tracks **connections**, not **content**; the content is also encrypted. You need **NGFW with TLS inspection / IPS**, plus **endpoint antivirus/EDR** on the PC.
+> **The trap:** students think "stateful = smart = blocks everything". **How a topper spots it:** they ask what each firewall **looks at** (headers, sessions or content) and check whether the attack hides in what it ignores.
+
+### T4. Risk management and the numerical
+**Easy.** Buying cyber insurance is which risk strategy?
+> **Transfer.**
+
+**Medium.** A server is worth **$800,000**. The probability of a successful attack is **15% per year**. A control costs **$90,000 per year**. Decide.
+> Risk = 0.15 × 800,000 = **$120,000 per year**. Control $90,000 < $120,000 → **reduce** (buy the control). Expected saving about **$30,000 per year**.
+
+**Hard (tricky).** An asset is worth **$1,000,000**. The probability of loss is **10% per year**. A control costs **$60,000 per year**, but it only lowers the probability from 10% to **6%**. Should the company buy it?
+> Risk before = 0.10 × 1,000,000 = **$100,000**. Risk after = 0.06 × 1,000,000 = **$60,000**.
+> The control removes only 100,000 − 60,000 = **$40,000** of risk, but costs **$60,000**.
+> $60,000 > $40,000 → **do not buy it**. Accept the remaining risk, transfer it, or find a cheaper or stronger control.
+> **The trap:** comparing $60,000 with the whole $100,000 risk and saying "buy". **How a topper spots it:** when a question says the control "reduces" or "lowers" the probability, they calculate the risk **after** the control and compare the cost with the **reduction**.
+
+### T5. Cryptography
+**Easy.** Which is one-way: hashing or encryption?
+> **Hashing.** Encryption can be reversed with the key.
+
+**Medium.** Alice wants Bob to be sure a message really came from her. Which key does she use, and which key does Bob use?
+> Alice **signs with her private key**. Bob **verifies with Alice's public key**. This gives authenticity, integrity and non-repudiation.
+
+**Hard (tricky).** Alice encrypts a secret message with **her own private key** and sends it to Bob. Is the message confidential?
+> **No.** Anyone can decrypt it with **Alice's public key**, which is public. This only proves it came from Alice (authenticity / non-repudiation). For confidentiality she must encrypt with **Bob's public key**.
+> **The trap:** "private key" sounds secret, so students say "yes, confidential". **How a topper spots it:** they ask "who can **undo** this?" Whatever one key locks, the other key of the pair unlocks, and the public key is known to everyone.
+
+### T6. Defense in depth and the six levels
+**Easy.** Name the six levels of cyber security.
+> Physical, Network, Host, Application, Data, User (human).
+
+**Medium.** Match each control to its level: CCTV, EDR, input validation, encryption, awareness training, VPN.
+> CCTV = **physical**; EDR = **host**; input validation = **application**; encryption = **data**; training = **user**; VPN = **network**.
+
+**Hard (tricky).** A company has a firewall, an IDS and antivirus, all from one vendor and all managed from one console whose password is "admin". Is this defense in depth?
+> **Not really.** The layers are **not independent**: one stolen console password switches **all of them off** at once (single point of failure). Defense in depth needs **independent** layers that back each other up, plus MFA on the admin console and separate administration.
+> **The trap:** counting three tools and saying "three layers, yes". **How a topper spots it:** the past paper's own wording is "**multiple independent layers**". They check whether one failure would break every layer.
+
+### T7. Cyber investigators and evidence
+**Easy.** Give one example each of volatile and non-volatile evidence.
+> Volatile: **RAM** contents (running processes, network connections). Non-volatile: **hard disk**, USB drive.
+
+**Medium.** Put the six investigation steps in order.
+> **Identification → Preservation → Collection → Examination → Analysis → Presentation.**
+
+**Hard (tricky).** An investigator makes a perfect bit-by-bit image of a laptop and the SHA-256 hashes match. But nobody recorded who held the laptop during the two days between the crime scene and the lab. Is the evidence safe in court?
+> **No, it can be challenged.** The matching hash proves the image equals the laptop **at the moment of imaging**. It does not prove nobody changed the laptop **before** that. The gap in the **chain of custody** lets the defence argue tampering, so the evidence may be ruled inadmissible.
+> **The trap:** "hashes match" sounds like full proof. **How a topper spots it:** they ask "**what period** does this proof cover?" Hashing covers the copy; chain of custody covers the handling before and after.
+
+### T8. Cyber law
+**Easy.** What is Pakistan's main cybercrime law?
+> **PECA 2016** (Prevention of Electronic Crimes Act).
+
+**Medium.** A student finds a bug in the university portal by accident and posts the details on Facebook "to help". Was this ethical?
+> **No.** Public disclosure breaks **responsible disclosure**: the bug should be reported **privately** to the university first. Any further probing without **written permission** would be unauthorized access under **PECA 2016 section 3**, whatever the intention.
+
+**Hard (tricky).** Country A's government servers are hacked and secret documents are stolen. No damage, no injuries. Can Country A use **UN Charter Article 51** to respond with force?
+> **Very unlikely.** Article 51 allows self-defence against an **armed attack**. Data theft (espionage) with no physical damage or deaths is generally **not** an armed attack. And Country A would still face the **attribution** problem (proving which state did it).
+> **The trap:** "a cyber attack happened, so Article 51 applies". **How a topper spots it:** they check the **effect** of the attack. Only effects like deaths or physical destruction (as in the past paper's water-plant case) can reach the "armed attack" level.
+
+### T9. Management models and mistakes
+**Easy.** What is the motto of Zero Trust?
+> "**Never trust, always verify.**"
+
+**Medium.** A company has no backups and staff use the same password everywhere. Name the two mistakes and their fixes.
+> **No backup strategy** → regular offline backups. **Weak/reused passwords** → unique strong passwords with a password manager, plus **MFA**.
+
+**Hard (tricky).** A company is **ISO 27001 certified**. Does that mean it cannot be hacked?
+> **No.** Certification shows the company has a working **ISMS** (policies, risk process, controls) that passed an audit. It does **not** guarantee security: new vulnerabilities, human error and skilled attackers still exist. **Compliance is a baseline, not a guarantee** (teacher's NSCT slides).
+> **The trap:** "certified = secure". **How a topper spots it:** they remember that compliance and security are different things, and say so with a reason.
+
+### Lab
+**Easy.** What does `nmap -sS` do?
+> A **SYN (half-open) scan**: it sends SYN and replies to SYN-ACK with RST, so the handshake never completes.
+
+**Medium.** In Hashcat, what is the difference between `-m 0` and `-m 1400`?
+> `-m` sets the **hash type**: `0` = **MD5**, `1400` = **SHA-256**. The wrong type means the hash is never cracked.
+
+**Hard (tricky).** Nmap reports port 22 as "**filtered**". A student writes "port 22 is closed". Is that right?
+> **No.** **Closed** means the target **answered** (RST, or ICMP port unreachable): it is reachable, but nothing listens. **Filtered** means **no answer** (or an ICMP "administratively prohibited"), so a **firewall is dropping** the probe; SSH may even be running behind it.
+> **The trap:** treating "filtered" and "closed" as the same. **How a topper spots it:** they ask "**did the target reply?**" A reply means closed; silence means filtered.
+
+**Hard (tricky) 2.** Two files have the same MD5 hash. Can you say they are identical?
+> **No.** MD5 is **broken**: two different files can be made with the same MD5 (a **collision**), as the lab's MD5 collider showed. Compare with **SHA-256** instead.
 
 ---
 

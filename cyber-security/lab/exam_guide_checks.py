@@ -98,4 +98,11 @@ check("RSA L2 9^3 mod 55", 9 ** 3 % 55, 14)
 check("3*27 = 2*40+1", 3 * 27, 2 * 40 + 1)
 check("lab mid total", 5 * 2 + 5 * 3 + 3 * 5 + 5, 45)
 check("lab topic marks add up", 13 + 12 + 8 + 7 + 5, 45)
+# Part 7: easy / medium / hard
+check("P7 medium risk 15% x 800k", risk(0.15, 800_000), 120_000.0)
+check("P7 medium saving", 120_000 - 90_000, 30_000)
+check("P7 hard risk before", risk(0.10, 1_000_000), 100_000.0)
+check("P7 hard risk after", risk(0.06, 1_000_000), 60_000.0)
+check("P7 hard reduction", 100_000 - 60_000, 40_000)
+assert 60_000 > 40_000
 print("All checks passed.")
