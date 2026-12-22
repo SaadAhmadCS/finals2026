@@ -30,7 +30,7 @@ Known exam and evaluation dates, in order:
 | [Introduction to Computer Architecture](courses/computer-architecture.md) ([**exam guide, start here**](computer-architecture/EXAM-GUIDE.md)) | EEE341 | Fasih-ur-Rehman (lab: Kamran Hashmi) | Theory + Lab | 92% | Lab evaluation not held 22 Dec, probably Mon 28 Dec; guide covers theory + lab + project viva |
 | [Introduction to Cyber Security](courses/cyber-security.md) ([**exam guide, start here**](cyber-security/EXAM-GUIDE.md)) | CYC205 | Dr. Sulma Rashid | Theory + Lab | 83% / 75% | Research paper due 31 Dec |
 | [Linear Algebra](courses/linear-algebra.md) ([**exam guide, start here**](linear-algebra/EXAM-GUIDE.md)) | MTH231 | Dr. Muhammad Kamran | Theory | 90% | Problem sheets PP01–PP07; [final prep](linear-algebra/README.md) |
-| [Machine Learning Fundamentals](courses/machine-learning.md) | AIC354 | Dr. Sheraz Anjum (lab: Sania Umer) | Theory + Lab | 79% | Below 80%. **[Exam guide (theory + lab)](machine-learning/EXAM-GUIDE.md)**: start here |
+| [Machine Learning Fundamentals](courses/machine-learning.md) ([**exam guide, start here**](machine-learning/EXAM-GUIDE.md)) | AIC354 | Dr. Sheraz Anjum (lab: Sania Umer) | Theory + Lab | 79% | Below 80%; guide covers theory + lab |
 | [Theory of Automata](courses/theory-of-automata.md) | CSC312 | Waheed Ahmed Khan | Theory | 90% | Past papers in Drive; [exam guide](theory-of-automata/EXAM-GUIDE.md) |
 
 ## Where things live
