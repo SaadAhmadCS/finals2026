@@ -4,6 +4,8 @@
 Topics: the labs after the mids (**Lab 9, Lab 10, Lab 11, Lab 13**) plus **one lab from before the mids: Lab 7, Stored Procedures, Exception Handling and Triggers**.
 Source: the BCS 6 A › Advance Database WhatsApp group. On 21 Dec the class admin forwarded "Before Mids 1 lab of Procedures is included" (5:33 PM) and then these five manuals (9:29 PM): ADB_Lab_7, Lab ADB 9, ADB Lab 10, ADB Lab 11, Lab 13_Manual. There is no separate syllabus PDF — these five labs are the syllabus.
 
+> **Want to go manual by manual?** [lab-final-guide-by-lab.md](lab-final-guide-by-lab.md) follows the five PDFs in order (Lab 7, 9, 10, 11, 13): what each manual teaches, every task in it with a full answer and the output you should see, and how the exam could change it.
+
 Learn the 6 topics below. For each one, be able to write the 2–3 things listed. Each has one example to copy-practise, and a link to the full worked answers in [lab-final-prep.md](lab-final-prep.md).
 
 ---
