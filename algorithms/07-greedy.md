@@ -199,7 +199,58 @@ Graph: A–B 4, A–F 2, F–B 5, B–C 6, C–F 1, F–E 4, C–D 3, D–E 2. I
 
 **Prim (for comparison):** grow one tree from a start vertex, always adding the cheapest edge leaving the tree; O(E log V) with a heap. From A: A–F 2, F–C 1, C–D 3, D–E 2, A–B 4 ⇒ same weight 12.
 
-### Greedy scheduling (this term's "Greedy Scheduling & Union-Find" lecture)
+### ★ The teacher's own "Greedy Scheduling and Union–Find" lecture (27 slides, read in full)
+
+This is what the slides actually cover. Learn these two worked examples; they are the most likely trace questions.
+
+**Part I: activity selection.** Assumptions on her slide: one room, touching endpoints are allowed (start ≥ last finish), every activity has equal value, and you **maximize the count, not the total duration**.
+
+Her seven activities: A(0,10), B(1,2), C(2,5), D(5,8), E(8,11), F(11,14), G(4,6).
+
+| Rule | Picks | Count | Why |
+|---|---|---|---|
+| Earliest start | A → F | 2 | A blocks B, C, D and E |
+| Shortest duration | B → G → E → F | 4 | G blocks both C and D |
+| **Earliest finish** | **B → C → D → E → F** | **5** | leaves the most room for later jobs |
+
+Earliest-finish dry run (sorted by finish: B, C, G, D, A, E, F; lastFinish starts at −∞):
+
+| Activity | Check | Decision | lastFinish |
+|---|---|---|---|
+| B (1–2) | 1 ≥ −∞ | select | 2 |
+| C (2–5) | 2 ≥ 2 | select | 5 |
+| G (4–6) | 4 < 5 | reject | 5 |
+| D (5–8) | 5 ≥ 5 | select | 8 |
+| A (0–10) | 0 < 8 | reject | 8 |
+| E (8–11) | 8 ≥ 8 | select | 11 |
+| F (11–14) | 11 ≥ 11 | select | 14 |
+
+**Answer {B, C, D, E, F}, 5 activities.** Running time: sorting O(n log n), scan O(n). Space: O(1) bookkeeping plus O(k) for the k chosen activities.
+
+Her pseudocode, GREEDY-INTERVAL-SCHEDULING(A): sort A by increasing finish time; selected = {}; lastFinish = −∞; for each a in A, if a.start ≥ lastFinish then add a and set lastFinish = a.finish; return selected.
+
+When greedy does **not** apply (her "boundaries" slide): activities with unequal values (weighted interval scheduling needs dynamic programming), several rooms at once, or extra dependencies between activities. Her one-line moral: "a sensible local choice is not necessarily a globally optimal choice", so a greedy rule must be proved (exchange argument: some optimal solution starts with the earliest-finishing activity).
+
+**Part II: Union–Find.** Make-Set(x) sets parent[x] = x, rank[x] = 0. Find(x) follows parents to the root (with path compression: parent[x] = Find(parent[x])). Union(x, y) finds both roots; if equal, stop; otherwise attach the lower-rank root under the higher-rank root, and **only when the ranks are equal** attach the second root under the first and add 1 to the first root's rank. Her warning: do not increase rank on every union. Rank is an upper bound on height, and can be larger than the real height after compression. Union by size (smaller set under larger) is an accepted alternative; her example is Union(1, 5) with root 1 of size 4 and root 5 of size 2, so 5 goes under 1.
+
+Her 8-element dry run (tie rule: second root under first):
+
+| Operation | Sets after | Root update |
+|---|---|---|
+| Make-Set(1…8) | {1},…,{8} | every rank 0 |
+| Union(1,2), (3,4), (5,6), (7,8) | {1,2} {3,4} {5,6} {7,8} | roots 1, 3, 5, 7 get rank 1 |
+| Union(1,3) | {1,2,3,4} | root 1, rank 2 |
+| Union(5,7) | {5,6,7,8} | root 5, rank 2 |
+| Union(1,5) | all eight | root 1, rank 3 |
+| Find(8) | returns 1 | path 8 → 7 → 5 → 1 becomes 8 → 1 and 7 → 1 |
+
+Her complexity table: naive parent trees O(n) per Find or Union; union by rank or size alone O(log n); both optimizations O(α(n)) amortized, so m operations cost O(m α(n)), where α is the inverse Ackermann function. Application slide: Kruskal (accept an edge only if its ends have different representatives).
+
+**Her in-class practice, with her solutions:**
+1. Activities H(0,3), I(2,4), J(4,6), K(5,7), L(6,9). Sorted by finish: H, I, J, K, L. Choose H, reject I (2 < 3), choose J, reject K (5 < 6), choose L. **Optimal {H, J, L}, count 3.**
+2. Make-Set(1…5), Union(1,2), Union(3,4), Union(2,3). Sets {1,2,3,4} and {5}. With "equal rank: second root below first", **Find(4) = 1**, and **1 and 5 are not connected**.
+
+### Other greedy scheduling problems (not in her slides, but standard; learn after the above)
 
 **Job sequencing with deadlines** (each job takes 1 unit; earn profit only if done by its deadline; maximize profit):
 Greedy: sort jobs by profit (descending); put each job in the **latest free slot ≤ its deadline**; skip if none. (Union-Find speeds up "find latest free slot" to almost O(1); overall O(n log n).)

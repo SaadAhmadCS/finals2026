@@ -185,9 +185,62 @@ No more augmenting path (both edges out of s are saturated). **Max flow = 15** =
 
 Applications: network bandwidth, bipartite matching (job assignment), traffic, airline scheduling, image segmentation.
 
+### 9-0. ★ The teacher's Lecture 26-B, "Maximum Flow Complete with Examples" (22 slides, read in full)
+
+**Definitions in her words.** Flow network G = (V, E, c, s, t) with c(u, v) ≥ 0 and c(u, v) = 0 for non-edges. Capacity constraint 0 ≤ f(u, v) ≤ c(u, v) (an edge with f = c is saturated). Conservation: inflow = outflow at every vertex except s and t. Value |f| = Σ f(s, v) − Σ f(v, s). Residual capacity c_f(u, v) = c(u, v) − f(u, v) on a forward edge, f(v, u) on a backward edge, 0 otherwise; G_f keeps only edges with c_f > 0. Augmenting path = any simple s–t path in G_f; bottleneck c_f(p) = the smallest residual on it; augmenting adds c_f(p) on forward edges and subtracts it on backward ones, so |f| strictly increases. Ford–Fulkerson is called a "method" because it leaves the choice of path open.
+
+**Her 4-node worked example:** s→A 10, s→B 10, A→B 2, A→t 4, B→t 10.
+
+| Iteration | Path | Bottleneck | Total |
+|---|---|---|---|
+| 1 | s→A→B→t | min(10, 2, 10) = 2 | 2 |
+| 2 | s→A→t | min(8, 4) = 4 | 6 |
+| 3 | s→B→t | min(10, 8) = 8 | **14** |
+
+Stops because A→t and B→t are both full. Min cut S = {s, A, B}, T = {t}: c(A, t) + c(B, t) = 4 + 10 = 14 = |f|. Final flows s→A 6, s→B 8, A→B 2, A→t 4, B→t 10. Her Edmonds–Karp code output on the same graph takes only 2 steps (s→A→t 4, then s→B→t 10), because BFS skips the 3-hop path.
+
+Her matrix form (order s, A, B, t): residual R = C − F + Fᵀ. Final F = [[0,6,8,0],[0,0,2,4],[0,0,0,10],[0,0,0,0]], final R = [[0,4,2,0],[6,0,0,0],[8,2,0,0],[0,4,10,0]]; the t column of R is all zeros, so nothing more can reach t.
+
+**Cuts and the theorem.** An s–t cut splits V into S (with s) and T (with t); its capacity counts only edges from S to T. For any flow and any cut, |f| = f(S, T) ≤ c(S, T). Max-flow min-cut theorem, three equivalent conditions: (1) f is a maximum flow, (2) G_f has no s–t path, (3) |f| = c(S, T) where S = vertices reachable from s in G_f.
+
+**Applications on her slide:** telecom routing, supply chains, bipartite matching (add a super-source and super-sink with unit capacities), image segmentation as a min cut.
+
+**Complexity part.** Total time = number of augmentations × cost per augmentation; with adjacency lists and twin (reverse-edge) pointers one augmentation costs O(E). Naive FF can gain only 1 unit per step, so O(E·|f*|), pseudo-polynomial, and with irrational capacities it may not terminate.
+
+| Algorithm | Idea | Worst case | Strength |
+|---|---|---|---|
+| Ford–Fulkerson (naive) | any path, e.g. DFS | O(E·\|f*\|) | simple; fast when \|f*\| is tiny |
+| Edmonds–Karp | shortest path by BFS | O(V·E²) | strongly polynomial |
+| Capacity scaling | fattest paths first | O(E² log U) | huge capacity range U |
+| Dinic | BFS level graph + DFS blocking flow | O(V²·E); O(E√V) for unit capacities | many augmentations per phase |
+| Push–relabel (FIFO) | local pushes + height labels | O(V³) | dense graphs, E ≈ V² |
+
+**Her adversarial example:** s→A, s→B, A→t, B→t all 1000 and A→B 1. Naive DFS alternates s→A→B→t and s→B→A→t (using the backward edge), 1 unit each, so 2,000 iterations; Edmonds–Karp takes s→A→t and s→B→t, 2 iterations. Max flow 2000.
+
+**Her selection guide:** Edmonds–Karp for teaching, prototypes and small graphs (|V| < 500); Dinic as the general choice for sparse or medium graphs and bipartite matching; push–relabel for very dense graphs or parallel machines. Match the algorithm to density (E vs V²) and the capacity range U. Sparse graphs (E = O(V)): Dinic and EK both about O(V³); dense graphs (E = Θ(V²)): O(VE²) becomes O(V⁵), so push–relabel's O(V³) wins.
+
+### 9a. ★ The teacher's own 7-node worked example (Lecture 26-C, 6 slides, read in full)
+
+Source 1, sink 7. Edges: **1→2 7, 1→3 10, 2→3 1, 2→4 3, 2→5 5, 3→4 2, 3→6 7, 4→5 3, 4→6 2, 5→6 2, 5→7 10, 6→7 4.** Her first remark: the flow cannot exceed min(capacity out of 1, capacity into 7) = min(17, 14) = 14.
+
+| Iteration | Augmenting path | Bottleneck | Total | Edges that become blocked |
+|---|---|---|---|---|
+| 1 | 1→2→5→7 | min(7, 5, 10) = 5 | 5 | 2→5 |
+| 2 | 1→3→6→7 | min(10, 7, 4) = 4 | 9 | 6→7 |
+| 3 | 1→2→4→5→7 | min(2, 3, 3, 5) = 2 | 11 | 1→2 |
+| 4 | 1→3→4→5→7 | min(6, 2, 1, 3) = 1 | 12 | 4→5 |
+
+**Why it stops (her termination check):** 6→7 is full, so any new path must enter 7 through 5; both edges into 5 (2→5 and 4→5) are full, so 5 and 7 are cut off. **Max flow = 12.**
+
+**Min cut:** in the final residual graph, 1 reaches 3 (residual 5), 3 reaches 4 (1) and 6 (3), and 4 reaches 2 through the backward edge (2). So S = {1, 2, 3, 4, 6}, T = {5, 7}. Cut edges 2→5 (5) + 4→5 (3) + 6→7 (4) = **12 = max flow**, which proves it optimal.
+
+Final flows: 1→2 7/7, 1→3 5/10, 2→3 0/1, 2→4 2/3, 2→5 5/5, 3→4 1/2, 3→6 4/7, 4→5 3/3, 4→6 0/2, 5→6 0/2, 5→7 8/10, 6→7 4/4. Unused edges: 2→3, 4→6, 5→6. Conservation check from her slide: node 2 in 7, out 2 + 5; node 3 in 5, out 1 + 4; node 4 in 2 + 1, out 3; into 7: 8 + 4 = 12.
+
+(These four paths are also the shortest-path-first order, so this trace counts as Edmonds–Karp as well as Ford–Fulkerson, as her slide says.)
+
 ### 9b. ★ Same network, three methods (this term's Assignment 4 part 3 asked for max flow "with three methods")
 
-Dr. Sulma Rashid's class had three max-flow lectures (26, 26-B and a 7-node worked example, 26-C), so expect a max-flow question. Practise all three methods on this 7-node network:
+The class had three max-flow lectures (26, 26-B and the 7-node worked example 26-C, which is solved exactly as the teacher did it in §9a above), so expect a max-flow question. The network below is an extra practice network (not from her slides) for practising all three methods:
 
 ```
 Edges (capacity): s→A 10, s→B 5, s→C 15, A→B 4, A→D 9, A→E 15, B→C 4, B→E 8,

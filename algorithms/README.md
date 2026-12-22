@@ -27,9 +27,9 @@ Every past paper is solved in full in **[past-papers-solved.md](past-papers-solv
 The past papers above were set by other instructors. This term's post-mid lectures and home tasks, shared by the CR in the section's group, put extra weight on:
 - **Warshall & Floyd** (Lecture 24 + Home Task 8) → [09 §7–8](09-graphs.md)
 - **Edit distance** (Lecture 25 + Home Task 9) → [08 §6](08-dynamic-programming.md)
-- **Maximum flow** (Lectures 26, 26-B, 26-C 7-node worked example + Assignment 4 part 3 "with three methods") → [09 §9b](09-graphs.md) solves one network by Ford–Fulkerson (DFS), Edmonds–Karp (BFS) and Dinic
-- **Greedy scheduling, Union-Find, Kruskal's MST trace** → [07](07-greedy.md)
-- **Complexity classes & computability** (Lecture 29) → [10](10-np-completeness.md)
+- **Maximum flow** (Lectures 26-B and 26-C, Home Task 10) → [09 §9-0 and §9a](09-graphs.md) are her own two worked examples (answers 14 and 12), [§9c](09-graphs.md) solves her Home Task 10 network three ways (answer 15), and §9b is one more practice network
+- **Greedy scheduling, Union-Find, Kruskal's MST trace** → [07](07-greedy.md); the section "The teacher's own Greedy Scheduling and Union–Find lecture" has her seven-activity example, her 8-element union-find trace and her in-class practice with answers
+- **Complexity classes & computability** (Lecture 29) → [10 §6a](10-np-completeness.md) follows her 12 slides, including her difficulty table and problem-classification table
 - **LCS & knapsack** (Home Task 6) → [08](08-dynamic-programming.md)
 
 Her own quizzes 1 to 4 are solved in [quizzes-this-term-solved.md](quizzes-this-term-solved.md); do them first, since they show her question style.
@@ -71,4 +71,6 @@ Q2–Q7 are **mechanical**: if you can do the procedure, you get full marks. Tha
 - Past papers: Final Fall 2024 (13 Jan 2025), Final Fall 2025 (26 Dec 2025), Final Spring 2026 (15 Jun 2026), Mid Fall 2025 (first page) — classmate's Google Drive.
 - This semester's portal Learning Resources list (course outline, CDF, Lectures 1, 2, 5, 6, textbook). I couldn't open those PDFs from here, so check the outline yourself for any topic that differs from the syllabus above.
 - This term's quizzes 1 to 4 (BCS-5D, Fall 2026), read in full from the section's WhatsApp group on 22 Dec.
+- Also read in full from the group on 22 Dec: Greedy Scheduling and Union–Find lecture (27 slides), Lecture 29 Complexity Classes (12), Lecture 26-B Maximum Flow (22), Lecture 26-C 7-node example (6), Kruskal and Union-Find trace (10), Home Task 10 max flow (3).
+- **Could not open:** Lecture 24 (Warshall and Floyd), Lecture 25 (edit distance) and Home Task 9. WhatsApp says these older files are no longer on the phone, and they are not in the shared Drive. The Floyd, Warshall and edit-distance sections here are standard textbook versions, so compare them with your own class notes.
 - All numeric traces in these notes were checked with a script.
