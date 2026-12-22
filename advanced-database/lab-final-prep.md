@@ -1091,6 +1091,79 @@ CREATE TABLE course (cno NUMBER PRIMARY KEY, ctitle VARCHAR2(100) NOT NULL, crhr
 ```
 Solved manual examples to remember: search malaria patients by gender/address (cursor FOR loop + DBMS_OUTPUT), raise pocket money ×1.5 if GPA > 3.75 (UPDATE + `SQL%ROWCOUNT`), add_employee rejecting salary > 100000, divide_numbers with `ZERO_DIVIDE`.
 
+**Lab 7 solved examples 1–6 (the manual's own code, Oracle):**
+```sql
+-- Ex 1: malaria patients by gender and address
+CREATE OR REPLACE PROCEDURE sp_malaria_patients (p_gender IN patient.gender%TYPE, p_address IN patient.address%TYPE) AS
+BEGIN
+  FOR r IN (SELECT DISTINCT p.pat_id, p.fname FROM patient p JOIN treatment t ON t.pat_id = p.pat_id
+            WHERE UPPER(t.diagnosis) = 'MALARIA' AND UPPER(p.gender) = UPPER(p_gender)
+              AND UPPER(p.address) = UPPER(p_address) ORDER BY p.pat_id) LOOP
+    DBMS_OUTPUT.PUT_LINE('Patient ID: ' || r.pat_id || ', Name: ' || r.fname);
+  END LOOP;
+END sp_malaria_patients;
+/
+BEGIN sp_malaria_patients('Female', 'AA'); END;   -- Patient ID: 1, Name: Ayesha Khan / Patient ID: 3, Name: Sara Noor
+/
+-- Ex 2: raise pocket money 50% if GPA > 3.75
+CREATE TABLE student (student_id NUMBER PRIMARY KEY, student_name VARCHAR2(60), department VARCHAR2(40), gpa NUMBER(3,2), pocket_money NUMBER);
+CREATE OR REPLACE PROCEDURE raise_pocket_money (p_student_id IN student.student_id%TYPE) AS
+BEGIN
+  UPDATE student SET pocket_money = pocket_money * 1.5 WHERE student_id = p_student_id AND gpa > 3.75;
+  IF SQL%ROWCOUNT = 0 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Student not found or GPA is not above 3.75.');
+  END IF;
+END raise_pocket_money;
+/
+-- Ex 3: Great Distinction = GPA >= 3.50 and < 3.75
+CREATE OR REPLACE PROCEDURE show_great_distinction AS
+BEGIN
+  FOR r IN (SELECT student_name, department FROM student WHERE gpa >= 3.50 AND gpa < 3.75 ORDER BY student_name) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.student_name || ' - ' || r.department);
+  END LOOP;
+END show_great_distinction;
+/
+-- Ex 4: add_employee, reject salary > 100000 or < 0
+CREATE OR REPLACE PROCEDURE add_employee (p_emp_id IN employee.emp_id%TYPE, p_emp_name IN employee.emp_name%TYPE,
+                                          p_gender IN employee.gender%TYPE, p_salary IN employee.salary%TYPE) AS
+BEGIN
+  IF p_salary > 100000 THEN RAISE_APPLICATION_ERROR(-20002, 'Salary cannot exceed 100000.');
+  ELSIF p_salary < 0 THEN RAISE_APPLICATION_ERROR(-20003, 'Salary cannot be negative.');
+  END IF;
+  INSERT INTO employee (emp_id, emp_name, gender, salary) VALUES (p_emp_id, p_emp_name, p_gender, p_salary);
+END add_employee;
+/
+BEGIN add_employee(3, 'Hira', 'Female', 95000); END;    -- inserted
+/
+BEGIN add_employee(4, 'Bilal', 'Male', 150000); END;    -- ORA-20002: Salary cannot exceed 100000.
+/
+-- Ex 5: refuse deleting female employees
+CREATE OR REPLACE PROCEDURE delete_employee_by_gender (p_gender IN employee.gender%TYPE) AS
+BEGIN
+  IF UPPER(p_gender) = 'FEMALE' THEN
+    RAISE_APPLICATION_ERROR(-20004, 'Deletion of female employee records is not permitted.');
+  END IF;
+  DELETE FROM employee WHERE UPPER(gender) = UPPER(p_gender);
+  IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20005, 'No matching employees found.'); END IF;
+END delete_employee_by_gender;
+/
+-- Ex 6: divide safely
+CREATE OR REPLACE PROCEDURE divide_numbers (p_numerator IN NUMBER, p_denominator IN NUMBER) AS
+  v_result NUMBER;
+BEGIN
+  v_result := p_numerator / p_denominator;
+  DBMS_OUTPUT.PUT_LINE('Result = ' || v_result);
+EXCEPTION
+  WHEN ZERO_DIVIDE THEN RAISE_APPLICATION_ERROR(-20006, 'Cannot divide by zero.');
+END divide_numbers;
+/
+BEGIN divide_numbers(20, 4); END;   -- Result = 5
+/
+BEGIN divide_numbers(20, 0); END;   -- ORA-20006: Cannot divide by zero.
+/
+```
+Examples 7–10 (salary triggers, course credit audit, compound trigger) are in section 9.3.
+
 Cursor FOR loop pattern (most common in procedures that "display" rows):
 ```sql
 FOR r IN (SELECT pat_id, fname FROM patient WHERE gender = p_gender) LOOP
@@ -1254,7 +1327,32 @@ END;
 /
 UPDATE course SET crhr = 8 WHERE cno = 102;   -- ORA-20032
 ```
-Course-credit audit (manual Example 9) and the compound trigger limiting deletes to 5 rows (Example 10) — know the structure:
+Manual Examples 7 and 9 (Example 8 is the same as Task 5 above):
+```sql
+-- Ex 7: block every salary update
+CREATE OR REPLACE TRIGGER trg_prevent_salary_update
+BEFORE UPDATE OF salary ON employee
+FOR EACH ROW
+BEGIN
+  RAISE_APPLICATION_ERROR(-20010, 'Salary updates are not permitted.');
+END trg_prevent_salary_update;
+/
+UPDATE employee SET salary = salary + 1000 WHERE emp_id = 1;   -- ORA-20010 (disable it before Task 4/6: ALTER TRIGGER trg_prevent_salary_update DISABLE;)
+
+-- Ex 9: audit course credit-hour changes (course_audit table from the setup)
+CREATE OR REPLACE TRIGGER trg_course_credit_audit
+BEFORE UPDATE OF crhr ON course
+FOR EACH ROW
+WHEN (OLD.crhr <> NEW.crhr)
+BEGIN
+  INSERT INTO course_audit (cno, ctitle, crhr, audit_date, changed_by)
+  VALUES (:OLD.cno, :OLD.ctitle, :OLD.crhr, SYSDATE, USER);
+END trg_course_credit_audit;
+/
+UPDATE course SET crhr = 5 WHERE cno = 101;
+SELECT * FROM course_audit ORDER BY audit_id;   -- 101 | Database Systems | 3 | today | your schema
+```
+Example 10 — the compound trigger limiting deletes to 5 rows per statement (create a BOOKS table first):
 ```sql
 CREATE OR REPLACE TRIGGER trg_limit_book_delete
 FOR DELETE ON books
