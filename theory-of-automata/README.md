@@ -1,5 +1,7 @@
 # Theory of Automata (CSC312) — final exam prep
 
+> **New here or short on time? Start with [EXAM-GUIDE.md](EXAM-GUIDE.md):** topics ranked by marks in past papers, a fixed method and a full answer-sheet answer for each, definitions, a study plan, a last-night list and checked practice questions.
+
 Teacher: Waheed Ahmad Khan · Book: Cohen, *Introduction to Computer Theory* (2nd ed.) · Final date: not announced yet (21 Dec 2026).
 
 ## What the final looks like (from the Spring 2026 terminal by the same teacher)
@@ -24,7 +26,7 @@ The midterm (Q1 S\* + recursive definition, Q2 REs, NFA → DFA, TG → RE, DFAs
 | [08-past-papers-solved.md](08-past-papers-solved.md) | Spring 2026 terminal and midterm, every question solved |
 | [09-practice-problems.md](09-practice-problems.md) | 25+ practice problems of every type with full solutions |
 | [10-teacher-slides-lectures-1-17.md](10-teacher-slides-lectures-1-17.md) | the teacher's own slides for lectures 1–17 (read 22 Dec): her examples, Lecture 8 RE list and Assignment 4 NFA/DFA solved, two slide slips corrected |
-| [verify/](verify/) | Python checker: `cd verify && python3 checks.py` |
+| [verify/](verify/) | Python checkers: `cd verify && python3 checks.py` (these notes) and `python3 exam_guide_checks.py` (the exam guide) |
 
 ## Study plan (about 2 days of work; spread it out until the date sheet comes)
 1. **Day 1 morning:** files 01–02. Redo every DFA in 02 §2.3 on paper without looking.
