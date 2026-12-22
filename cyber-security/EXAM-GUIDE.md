@@ -2,7 +2,7 @@
 
 **Who this is for:** you, if you feel you know nothing about this course and want the most marks in the final for the hours you have.
 
-**How to use it:** read Part 1 (10 minutes). Then do the topics in Part 2 **in the order given**, because they are sorted by how many marks they carried. Each topic tells you what it is, how the exam asks it, how to answer, one model answer, and the mistakes that lose marks. Part 3 has short definitions. Part 4 is the study plan. Part 5 is the one page for the last night. Practice questions with answers are at the very end.
+**How to use it:** read Part 1 (10 minutes). Then do the topics in Part 2 **in the order given**, because they are sorted by how many marks they carried. Each topic tells you what it is, how the exam asks it, how to answer, one model answer, and the mistakes that lose marks. Part 3 has short definitions. Part 4 is the study plan. Part 5 is the one page for the last night. Part 6 is the **lab final** (and the project viva). Practice questions with answers are at the very end.
 
 **The other files in this folder are your reference.** This guide does not replace them; it tells you which parts matter most.
 - [`01-past-final-solved.md`](01-past-final-solved.md): the only past final we have, fully solved.
@@ -35,6 +35,7 @@ Every number in this guide was checked by running [`lab/exam_guide_checks.py`](l
 - [Part 3. Definitions and short questions](#part-3-definitions-and-short-questions)
 - [Part 4. Study plan](#part-4-study-plan)
 - [Part 5. Last-night revision page](#part-5-last-night-revision-page)
+- [Part 6. Lab final: how to get full marks](#part-6-lab-final-how-to-get-full-marks)
 - [Practice questions with answers](#practice-questions-with-answers)
 
 ---
@@ -766,6 +767,8 @@ The final date was not announced when this was written. Pick the plan that fits 
 - Afternoon: sit **Mock Final A** from [`02-practice-papers.md`](02-practice-papers.md) in 3 hours, timed, on paper.
 - Evening: mark it with the answers. Re-read only the topics where you lost marks. Then the practice questions at the end of this file.
 
+**Lab final:** it has its own plan in [Part 6](#part-6-lab-final-how-to-get-full-marks) (6.6). If the lab final comes first, do Part 6 first.
+
 **The night before:** Part 5 only, twice. Then sleep. Do not start new topics.
 
 **Extra days?** Add Mock Final B, [`quizzes-solved.md`](quizzes-solved.md) and the NSCT MCQs in [`04-viva-mcqs.md`](04-viva-mcqs.md) for MCQ speed.
@@ -802,6 +805,181 @@ The final date was not announced when this was written. Pick the plan that fits 
 **ICS:** SCADA, PLC, HMI, RTU, Modbus (no auth) · **Stuxnet 2010** (centrifuges) · fix: segmentation, MFA, no default passwords.
 **Malware:** virus (needs host, replicates) · worm (self-spreads) · Trojan (disguised, no replication) · rootkit (hides, root access) · logic bomb (trigger) · ransomware (encrypts, availability).
 **One-words:** DMZ · IDMEF (XML IDS alerts) · SCAP (NIST) · SNMP (use v3) · SIEM · Brain 1986 (Pakistan) · ISO 27001 (ISMS, PDCA) · COBIT (ISACA) · HIPAA (health) · EAL1 to 7 · guideline = only non-mandatory document.
+
+---
+
+# Part 6. Lab final: how to get full marks
+
+**Yes, this course has a lab part.** Your lab grade comes from **lab assignments**, the **lab mid** and a **lab project / lab final** (course CDF). The teacher has not announced the lab final's format yet. The best guide is the **lab mid** (45 marks, 100 minutes), which is fully solved in [`05-lab-final-prep.md`](05-lab-final-prep.md), and **Lab Assignment 4** (the newest handout). The **project viva** is separate: **10 MCQs, 10 marks**, taken from the teacher's NSCT bank in [`04-viva-mcqs.md`](04-viva-mcqs.md).
+
+**Important for any practical:** only scan, crack or capture on the **lab machines or your own test accounts**. Doing it on real networks without written permission is a crime under PECA 2016 (see T8).
+
+## 6.1 The lab mid's pattern (expect the same for the lab final)
+
+| Section | What you do | Marks |
+|---|---|---|
+| I | 5 short answers | 5 × 2 = 10 |
+| II | 5 practical / calculation questions (commands, ciphers, RSA) | 5 × 3 = 15 |
+| III | 3 analysis questions (a phishing email, suspicious URLs, a risk table) | 3 × 5 = 15 |
+| IV | 1 tool-output question (Nmap scan types) | 5 |
+
+**The teacher's rule printed on the paper: "one-word answers receive no marks; show reasoning and steps."** So in the lab paper, **always write the command, then explain each option, then say what the output means.**
+
+## 6.2 Lab topics ranked by marks
+
+| Rank | Lab topic | Lab mid marks | Level |
+|---|---|---|---|
+| 1 | **Crypto practicals** (labs 3 to 7): hashing vs encryption, MD5 collisions, Caesar, AES key search, RSA by hand, GPG/OpenSSL signing | 13 | **Must-know** |
+| 2 | **Phishing and social engineering** (labs 1, 13): spot the signs in an email, read a URL's real domain | 12 | **Must-know** |
+| 3 | **Password cracking** (lab 2): John the Ripper, Hashcat commands and options, masks | 8 (with auth factors) | **Must-know** |
+| 4 | **CIA and risk table** for an incident | 7 | **Must-know** |
+| 5 | **Port scanning and packet capture** (lab 7B, Lab Assignment 3, lab 12): Nmap `-sT` vs `-sS` vs `-sU`, Wireshark, ARP poisoning | 5 | **Must-know** (taught after the mid, so likely more in the final) |
+| 6 | **Lab Assignment 4** tasks: SQL injection and XSS fixes, endpoint baseline, IAM least privilege, mobile, data classification, drive-by evidence | 0 (newer than the mid) | **Should-know**: newest material, likely in the final |
+| 7 | **Access control** (labs 9, 10): DAC, MAC, RBAC, `icacls`, broken access control | 0 | Should-know |
+| 8 | **Windows and browser hardening** (lab 1) | 0 | If time |
+
+**How sure?** Fairly sure about the pattern, because the lab mid is the same teacher's paper. Less sure about weights: labs taught after the mid (scanning, Wireshark, access control, Lab Assignment 4) were not in the mid, so they will probably get **more** marks in the final than this table shows.
+
+## 6.3 How lab answers earn full marks
+1. **Write the full command** in a code line, exactly. Example: `sudo nmap -sS 192.168.56.101`.
+2. **Explain every option** in one line each (`-sS` = SYN half-open scan).
+3. **Say what the output means** ("port 22 open = SSH is listening").
+4. **Give the security lesson** ("close unused ports; a firewall should drop unsolicited SYNs").
+5. **For calculations, show every step** (n, φ, d, c in RSA; shift each letter in Caesar).
+6. **For analysis questions, use a table** (indicator → why it is suspicious; or risk → CIA → likelihood/impact → control).
+
+## 6.4 Worked lab answers (answer-sheet style)
+
+**A. Hashcat dictionary attack (3 marks)**: "Write the command to crack a SHA-256 hash in `hash.txt` with the wordlist `words.txt`. Explain the options."
+> ```
+> hashcat -a 0 -m 1400 hash.txt words.txt
+> ```
+> - `-a 0` = attack mode 0, **dictionary (straight)**: tries every word in the wordlist.
+> - `-m 1400` = hash type **SHA-256** (0 = MD5, 100 = SHA-1, 1000 = NTLM).
+> - `hash.txt` = the file holding the hash; `words.txt` = the wordlist.
+> - `hashcat -m 1400 hash.txt --show` shows the cracked password.
+> **Lesson:** a password that is in a wordlist falls in seconds; use long unique passphrases and slow salted hashes (bcrypt, Argon2).
+
+**B. Hashcat mask (3 marks)**: "A password is one uppercase letter, four lowercase letters and one digit. Write the mask and its keyspace."
+> Mask: `?u?l?l?l?l?d`, run with `hashcat -a 3 -m 1400 hash.txt ?u?l?l?l?l?d` (`-a 3` = mask / brute-force mode).
+> Keyspace = 26 × 26⁴ × 10 = **118,813,760** candidates.
+> (`?u` uppercase, `?l` lowercase, `?d` digit, `?s` symbol, `?a` all.)
+
+**C. Caesar decryption (3 marks)**: "Decrypt `Wkh vhfuhw lv vdih` with key 3. Why is Caesar insecure?"
+> Shift each letter **back by 3**: W→T, k→h, h→e … → **"The secret is safe"**.
+> Insecure: only **25 keys** (try all in seconds); letter **frequencies stay the same**, so frequency analysis breaks it (most common letter is usually E); the same letter always maps to the same letter.
+
+**D. RSA by hand (3 marks)**: "p = 17, q = 13, e = 5, message m = 10."
+> 1. n = p × q = 17 × 13 = **221**
+> 2. φ(n) = (p − 1)(q − 1) = 16 × 12 = **192**
+> 3. Check gcd(5, 192) = 1, so e = 5 is valid.
+> 4. d: 5 × d ≡ 1 (mod 192) → 5 × 77 = 385 = 2 × 192 + 1 → **d = 77**
+> 5. Public key (e, n) = **(5, 221)**; private key (d, n) = **(77, 221)**
+> 6. c = mᵉ mod n = 10⁵ mod 221: 10² = 100; 10⁴ = 100² = 10,000 mod 221 = 55; 10⁵ = 55 × 10 = 550 mod 221 = **108**
+> 7. Check: 108⁷⁷ mod 221 = 10 ✔
+> (The lab 4 manual prints d = 29 and c = 82. Both are wrong; 5 × 29 = 145, which is not 1 mod 192.)
+
+**E. AES key search with entropy (3 marks)**: "Why does the key searcher pick the lowest-entropy result?"
+> Entropy measures **randomness**. A wrong key decrypts to random bytes (**high entropy, about 8 bits per byte**). The right key gives readable text (**low entropy, about 4 to 4.5 bits per byte**). So the candidate with the **lowest entropy** is the correct key. Each unknown byte multiplies the search by 256 (3 bytes = 256³ = **16,777,216** keys); a full 128-bit key is impossible to brute force.
+
+**F. Phishing email analysis (5 marks)**: write a table.
+> | Indicator | Why it is suspicious |
+> |---|---|
+> | "Account suspended within 30 minutes" | **Urgency / fear** so you act without thinking |
+> | Asks for username and password | Real IT never asks for your password by email |
+> | Sender domain `university-verify.example` | Not the real university domain; anyone can register it |
+> | Link goes to a look-alike site | Fake login page to steal credentials |
+> | "Dear Student", no contact details | Generic greeting and signature |
+> **Technique:** urgency + **authority** (pretends to be IT Support). **Action:** don't click; report to the real IT helpdesk; delete; if clicked, change the password from the official site and turn on MFA.
+
+**G. Reading URLs (5 marks)**: the real domain is the part **just before the ending** (.com, .example), read from the **right**.
+> - `https://accounts.google.com` → domain **google.com** → legitimate ("accounts" is a subdomain).
+> - `https://google-login.example` → domain **google-login.example** → **fake** look-alike.
+> - `https://hbl.com.verify-user.example` → domain **verify-user.example** → **fake**; "hbl.com" is only a subdomain label put first to fool you.
+
+**H. Nmap TCP connect vs SYN scan (5 marks)**
+> | | Connect scan `nmap -sT` | SYN scan `sudo nmap -sS` |
+> |---|---|---|
+> | Open port | SYN → SYN-ACK → **ACK** (full handshake), then RST | SYN → SYN-ACK → **RST** (half-open, never completes) |
+> | Closed port | SYN → **RST-ACK** | SYN → **RST-ACK** (looks the same) |
+> | Needs root? | No (uses the OS `connect()` call) | Yes (crafts raw packets) |
+> | Logged by target? | Yes, more likely | Less likely, faster ("stealthier") |
+> **UDP scan** `sudo nmap -sU`: no handshake; closed port replies **ICMP port unreachable (type 3, code 3)**; no reply = **open|filtered**; slow because of timeouts and ICMP rate limits.
+> Results can differ between scans because firewalls/IPS treat half-open and full connections differently, plus timeouts and packet loss.
+
+**I. Detecting ARP poisoning in Wireshark (5 marks)**
+> ARP poisoning = the attacker sends **fake ARP replies** so the victim thinks the gateway's IP belongs to the attacker's MAC; all traffic passes through the attacker (**man-in-the-middle**).
+> Detect: `arp -a` shows **two IPs with the same MAC**; Wireshark shows "**duplicate use of IP address detected**" (filter `arp.duplicate-address-detected`); many unsolicited ARP replies (`arp.opcode == 2`).
+> Defend: **Dynamic ARP Inspection** + DHCP snooping on switches, static ARP for the gateway, and **encryption** (HTTPS, VPN, SSH) so captured traffic is useless.
+> Lab 12 lesson: logging in over **HTTP** shows the password in plain text in the POST request (filter `http.request.method == "POST"`); HTTPS stops this.
+
+**J. Signing with OpenSSL (5 marks)**
+> ```
+> openssl genpkey -algorithm RSA -out private_key.pem -aes256
+> openssl rsa -in private_key.pem -pubout -out public_key.pem
+> openssl dgst -sha256 -sign private_key.pem -out sig.bin data.txt
+> openssl dgst -sha256 -verify public_key.pem -signature sig.bin data.txt
+> ```
+> Line 1 makes an RSA private key (file protected with AES-256). Line 2 extracts the public key. Line 3 **hashes the file with SHA-256 and signs the hash with the private key**. Line 4 checks it with the public key → "**Verified OK**". If one character of `data.txt` changes → "**Verification failure**". This proves **integrity, authenticity and non-repudiation**.
+
+**K. Lab Assignment 4 style: fix the SQL injection (5 marks)**
+> Unsafe: `"SELECT * FROM students WHERE id = '" + sid + "'"`: the input `' OR '1'='1` returns every row.
+> Safe (parameterised): `cur.execute("SELECT * FROM students WHERE id = ?", (sid,))`. The input is treated as **data, never as SQL code**.
+> For XSS, encode output: `html.escape(notice)`, so `<script>` shows as text and does not run.
+> SAST (reads code), DAST (attacks the running app) and SCA (checks libraries) are **testing**; a WAF is a **runtime control**.
+
+## 6.5 Likely viva questions (oral or MCQ) with short answers
+
+1. **What does `-sS` do in Nmap?** SYN (half-open) scan: sends SYN, answers SYN-ACK with RST, never completes the handshake.
+2. **Difference between `-sT` and `-sS`?** `-sT` completes the full TCP handshake (no root needed); `-sS` does not (needs root, faster, less logged).
+3. **Why are UDP scans slow?** No handshake; the scanner must wait for timeouts, and hosts rate-limit ICMP replies.
+4. **What is Wireshark?** A packet analyser that captures and shows network traffic packet by packet.
+5. **Why could you see the password in lab 12?** The site used **HTTP**, which sends data in plain text.
+6. **What does John the Ripper do?** Cracks password hashes with wordlist (dictionary), rules and incremental (brute-force) modes.
+7. **What is `rockyou.txt`?** A large wordlist of real leaked passwords used for dictionary attacks.
+8. **Hashcat `-m 0`, `-m 100`, `-m 1400`?** MD5, SHA-1, SHA-256.
+9. **What is the avalanche effect?** A tiny change in input gives a completely different hash.
+10. **Why is MD5 unsafe?** Collisions: two different files can have the same MD5, so it can't prove integrity.
+11. **Which command gives a file's SHA-256?** Linux `sha256sum file`; Windows `certutil -hashfile file SHA256`.
+12. **What does `gpg --clearsign` do?** Signs a text message with your private key, keeping the text readable; `gpg --verify` checks it.
+13. **What does a digital signature prove?** Integrity, authenticity, non-repudiation.
+14. **Why does Diffie-Hellman need authentication?** On its own it has no identity check, so a man-in-the-middle can swap keys; signatures/certificates fix it.
+15. **What is CrypTool used for?** Learning and testing ciphers (Caesar, transposition, RSA, AES) and cryptanalysis (frequency analysis).
+16. **DAC vs MAC vs RBAC?** DAC = owner sets permissions (NTFS); MAC = central labels/policies users can't change; RBAC = permissions by role.
+17. **What does `icacls` do?** Shows and changes Windows NTFS permissions (DAC).
+18. **What is broken access control?** The app lets a user do something their role shouldn't (e.g. reach `/admin` by changing a parameter); fix with server-side checks on every request.
+19. **What is least privilege?** Give users only the access their job needs.
+20. **MDM vs MAM?** MDM manages the whole device; MAM manages only work apps (better for BYOD).
+21. **Smishing vs vishing?** Smishing = SMS phishing; vishing = voice/phone phishing.
+22. **Best defence against phishing?** MFA (a stolen password alone isn't enough) plus awareness training.
+23. **What is EDR?** Endpoint Detection and Response: watches endpoint behaviour, detects threats and can isolate the machine.
+24. **Is scanning a network without permission legal?** No, under PECA 2016 it is unauthorized access.
+
+For the **project viva** (10 MCQs, 10 marks), go through all 100 NSCT MCQs in [`04-viva-mcqs.md`](04-viva-mcqs.md) once, then again only the ones you got wrong.
+
+## 6.6 Lab study plan
+- **If you have 2 hours:** worked answers A, B, C, D, H above (45 min) → F and G phishing tables (20 min) → read the lab mid in [`05-lab-final-prep.md`](05-lab-final-prep.md) and cover the answers (40 min) → viva questions 6.5 (15 min).
+- **If you have a full day:** morning, every worked answer above and the full lab mid; afternoon, Lab Assignment 4 in [`05-lab-final-prep.md`](05-lab-final-prep.md) and labs 9, 12, 13; evening, the 14 practice lab tasks at the end of that file, then the NSCT MCQs.
+- **If you can use a lab PC or Kali VM:** actually type the commands for hashing (`sha256sum`), OpenSSL signing, GPG signing and one Nmap scan on the lab target. Typing them once makes them stick.
+
+## 6.7 Lab practice questions (answers below each)
+**L1.** Decrypt `Gur frperg cnffjbeq vf fnsr` (ROT13, shift 13).
+> **The secret password is safe.**
+
+**L2.** RSA: p = 5, q = 11, e = 3, m = 9. Find n, φ(n), d and c.
+> n = **55**, φ = **40**, d = **27** (3 × 27 = 81 = 2 × 40 + 1), c = 9³ mod 55 = 729 mod 55 = **14**.
+
+**L3.** Diffie-Hellman: P = 23, G = 5, Alice's secret 6, Bob's secret 15. Find A, B and the shared key.
+> A = 5⁶ mod 23 = **8**; B = 5¹⁵ mod 23 = **19**; key = 19⁶ mod 23 = 8¹⁵ mod 23 = **2**.
+
+**L4.** 10 people each need a separate shared symmetric key with every other person. How many keys?
+> n(n − 1) ÷ 2 = 10 × 9 ÷ 2 = **45 keys**. This is the **key distribution problem**; asymmetric crypto (or DH) solves it.
+
+**L5.** Write the Nmap command for a UDP scan of ports 53 and 161 on 192.168.56.101. What does "open|filtered" mean?
+> `sudo nmap -sU -p 53,161 192.168.56.101`. "open|filtered" = **no reply** came, so the port is open or a firewall dropped the probe; Nmap cannot tell which.
+
+**L6.** Classify: admissions notice, staff duty roster, student attendance with phone numbers, MFA recovery code.
+> **Public**, **Internal**, **Confidential**, **Restricted**.
 
 ---
 
