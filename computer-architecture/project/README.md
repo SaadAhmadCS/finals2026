@@ -19,6 +19,7 @@ Group members: `<Name 1 – Reg. No.>`, `<Name 2 – Reg. No.>`, `<Name 3 – Re
 5. Click the **+** next to the file tabs, name the new file **`program.mem`**, paste `eda-playground/demo/program.mem` into it.
 6. Click **Run**. The log shows one line per clock cycle (PC, machine code, assembly, what was written),
    then `ALL 26 CHECKS PASSED`.
+   A warning `$readmemh ... Not enough words in the file` is normal: the program is shorter than the 256-word memory.
 
 `eda-playground/lab13_table3/` is the same design with the Lab 13 manual's own program (Table 3, 15 checks).
 To run another program, only replace `program.mem` (the design does not change).
@@ -61,8 +62,11 @@ Waveforms (`*.vcd`) are written in `sim/` and open with GTKWave.
 | `programs/*.asm`, `*.mem` | test programs (assembly + machine code) |
 | `tools/mips.py` | small assembler + golden-model simulator (Python 3, no libraries) |
 | `tools/make_eda.py` | rebuilds the EDA Playground files from `rtl/` and `tb/` |
+| `tools/plot_wave.py` | draws a waveform picture from a `.vcd` file |
+| `tools/make_report.sh` | rebuilds the Word report from the Markdown |
 | `eda-playground/` | ready-to-paste `design.sv`, `testbench.sv`, `program.mem` |
-| `report/` | project report (Markdown and Word) and figures |
+| `report/project_report.docx` | **project report (Word)**, same text as `project_report.md` |
+| `report/figures/` | datapath diagram (`datapath.png`, source `datapath.dot`) and waveform |
 
 ## 5. Test programs and results
 

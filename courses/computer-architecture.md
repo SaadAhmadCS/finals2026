@@ -3,7 +3,7 @@
 - **Teacher:** Fasih-ur-Rehman (theory). Lab instructor: Kamran Hashmi.
 - **Scheme:** theory + lab, 3 credits. Attendance 92%.
 - **Lab final evaluation:** Tuesday 22 Dec 2026 (lab instructor, CA (Lab) BCS 6A, 11 Dec).
-- **CA project:** a single-cycle MIPS datapath written in Verilog (the diagram is in the Lab 13 manual). Classmates shared an EDA Playground version with design.sv, testbench.sv and program.mem.
+- **CA project:** a single-cycle MIPS datapath written in Verilog (the diagram is in the Lab 13 manual). Classmates shared an EDA Playground version with design.sv, testbench.sv and program.mem. Complete project (20 instructions, tests, EDA Playground files, report): [computer-architecture/project](../computer-architecture/project/README.md).
 - **Theory final:** not announced yet.
 
 ## Topics taught

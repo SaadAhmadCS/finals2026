@@ -1,0 +1,75 @@
+// datapath.dot - single-cycle MIPS datapath and control. Render: dot -Tpng datapath.dot -o datapath.png
+digraph MIPS {
+  graph [rankdir=LR, splines=spline, nodesep=0.45, ranksep=0.7, fontname="Helvetica", fontsize=13,
+         label="Single-cycle MIPS processor: datapath (black) and control (blue dashed)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#dbe8f7", fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333"];
+
+  PC   [label="PC\n(32-bit register)"];
+  IM   [label="Instruction Memory\n256 x 32"];
+  ADD4 [label="Adder\nPC + 4", shape=invtrapezium];
+  CU   [label="Control Unit\n(opcode, funct)", fillcolor="#b9d6f2"];
+  MRD  [label="RegDst mux\nrt / rd / 31", fillcolor="#fff4d6"];
+  RF   [label="Register File\n32 x 32\n2 read ports, 1 write port"];
+  EXT  [label="Sign / Zero Extend\n16 -> 32 bits"];
+  MSRC [label="ALUSrc mux\nrt / imm", fillcolor="#fff4d6"];
+  ACU  [label="ALU Control\n(ALUOp, funct)", fillcolor="#b9d6f2"];
+  ALU  [label="ALU\nand or add sub slt\nnor sll srl lui", shape=invtrapezium];
+  DM   [label="Data Memory\n256 x 32"];
+  MTR  [label="MemtoReg mux\nALU / mem / PC+4", fillcolor="#fff4d6"];
+  SL2  [label="Shift left 2"];
+  BADD [label="Branch adder\nPC+4 + offset*4", shape=invtrapezium];
+  JT   [label="Jump target\n{PC+4[31:28], addr, 00}"];
+  MPC  [label="PCSrc mux\n(beq / bne)", fillcolor="#fff4d6"];
+  MJ   [label="Jump mux\n(j / jal)", fillcolor="#fff4d6"];
+  MJR  [label="JumpReg mux\n(jr)", fillcolor="#fff4d6"];
+
+  PC -> IM   [label="address"];
+  PC -> ADD4;
+  IM -> CU   [label="opcode [31:26]\nfunct [5:0]"];
+  IM -> RF   [label="rs [25:21]\nrt [20:16]"];
+  IM -> MRD  [label="rt, rd"];
+  IM -> EXT  [label="imm [15:0]"];
+  IM -> JT   [label="addr [25:0]"];
+  IM -> ALU  [label="shamt [10:6]"];
+  MRD -> RF  [label="write reg"];
+  RF -> ALU  [label="read data 1"];
+  RF -> MSRC [label="read data 2"];
+  RF -> DM   [label="write data (rt)"];
+  RF -> MJR  [label="rs (jr)"];
+  EXT -> MSRC;
+  EXT -> SL2;
+  MSRC -> ALU;
+  ACU -> ALU [label="ALUControl", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  ALU -> DM  [label="ALU result\n= address"];
+  ALU -> MTR [label="ALU result"];
+  DM -> MTR  [label="read data"];
+  ADD4 -> MTR [label="PC+4 (jal)"];
+  MTR -> RF  [label="write data", constraint=false];
+  ADD4 -> BADD; SL2 -> BADD;
+  ADD4 -> MPC [label="PC+4"];
+  BADD -> MPC [label="branch target"];
+  ALU -> MPC [label="Zero", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  ADD4 -> JT;
+  MPC -> MJ; JT -> MJ;
+  MJ -> MJR;
+  MJR -> PC [label="next PC (on rising clock edge)", constraint=false];
+
+  CU -> MRD  [label="RegDst", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> RF   [label="RegWrite", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> EXT  [label="ZeroExt", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> MSRC [label="ALUSrc", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> ACU  [label="ALUOp", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> DM   [label="MemRead\nMemWrite", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> MTR  [label="MemtoReg", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> MPC  [label="Branch\nBranchNE", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> MJ   [label="Jump", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+  CU -> MJR  [label="JumpReg", color="#1f6fb2", fontcolor="#1f6fb2", style=dashed];
+
+  {rank=same; IM; ADD4;}
+  {rank=same; CU; MRD; EXT;}
+  {rank=same; RF; SL2;}
+  {rank=same; MSRC; ACU; BADD; JT;}
+  {rank=same; DM; MPC;}
+  {rank=same; MTR; MJ;}
+}
