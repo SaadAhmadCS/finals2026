@@ -229,6 +229,48 @@ Only 5 augmentations; O(V·E²) guaranteed.
 
 ---
 
+### 9c. ★ The teacher's own Home Task 10 network (Assignment 4 part 3), solved three ways
+
+Home Task 10 (10 Dec, due 17 Dec, 40 marks) gave this network: **S→A 12, S→B 10, A→B 4, A→C 8, B→D 7, C→B 3, C→D 5, C→T 10, D→T 12**. Source S, sink T.
+
+**Ford–Fulkerson with DFS paths** (neighbours tried in alphabetical order):
+
+| Step | Augmenting path | Bottleneck | Total |
+|---|---|---|---|
+| 1 | S→A→B→D→T | min(12, 4, 7, 12) = 4 | 4 |
+| 2 | S→A→C→B→D→T | min(8, 8, 3, 3, 8) = 3 | 7 |
+| 3 | S→A→C→D→T | min(5, 5, 5, 5) = 5 | 12 |
+| 4 | S→B→**C**→T | min(10, 3, 10) = 3 | **15** |
+
+Step 4 goes B→C along the **backward residual edge** of C→B (capacity 3 after step 2), so it cancels the 3 units sent on C→B in step 2. This is the step examiners look for: write the backward edge explicitly.
+
+Final flow: S→A 12, S→B 3, A→B 4, A→C 8, B→D 7, C→B 0, C→D 5, C→T 3, D→T 12.
+
+**Edmonds–Karp (BFS shortest paths):** S→A→C→T (8), then S→B→D→T (7). Total **15** in two augmentations. Final flow: S→A 8, S→B 7, A→C 8, B→D 7, C→T 8, D→T 7, others 0.
+
+**Dinic:** one phase. Level graph: S = 0; A, B = 1; C, D = 2; T = 3. Blocking flow: S→A→C→T (8) + S→B→D→T (7) = 15. The next BFS cannot reach T, so stop. **Max flow 15.**
+
+All three give 15 with different flows on individual edges, which is the answer to the homework's "why can two algorithms give the same value but different execution": the max-flow value is unique, the flow assignment and the number of augmentations are not.
+
+**Minimum cut:** in the final residual graph only S, A, B are reachable from S. $X = \{S, A, B\}$, $Y = \{C, D, T\}$. Edges from X to Y: A→C 8 and B→D 7 (C→B goes from Y to X and is not counted). Cut capacity $8 + 7 = 15$ = max flow, which verifies the max-flow min-cut theorem. The bottleneck is the middle layer A→C and B→D.
+
+**Short answers for the rest of Home Task 10:**
+- *Max-flow problem:* send as much flow as possible from source to sink without exceeding any edge capacity, with flow conserved at every other node. *Capacity constraint:* $0 \le f(u,v) \le c(u,v)$. *Conservation:* inflow = outflow at every vertex except S and T (if inflow exceeded outflow at a node, flow would be lost or stored there, which a valid flow does not allow). *Residual capacity:* $c_f(u,v) = c(u,v) - f(u,v)$ forward and $f(u,v)$ backward. *Augmenting path:* an S→T path in the residual graph with every residual capacity > 0. *Min cut:* a partition (X, Y) with S ∈ X, T ∈ Y minimising the total capacity of edges from X to Y. *Theorem:* max flow value = min cut capacity.
+- *Residual vs original network:* the original shows capacities; the residual shows how much more can be pushed forward and how much can be undone (backward edges).
+- *Applications:* traffic/road and pipeline capacity, bipartite matching (jobs to workers), image segmentation, airline scheduling, bandwidth routing in computer networks (maximum data rate between two routers).
+- *What affects running time:* number of vertices and edges, size of capacities (for basic FF), and how augmenting paths are chosen. Shortest paths (BFS) bound the number of augmentations by $O(VE)$, so Edmonds–Karp is polynomial and independent of capacities.
+- *Comparison table:*
+
+| | Ford–Fulkerson | Edmonds–Karp | Dinic |
+|---|---|---|---|
+| Path choice | Any augmenting path (usually DFS) | Shortest path (BFS) | All shortest paths at once in a level graph |
+| Technique | Residual graph + DFS | Residual graph + BFS | BFS level graph + DFS blocking flow |
+| Time | $O(E\cdot f^*)$ (integer capacities) | $O(VE^2)$ | $O(V^2E)$ |
+| Depends on capacities | Yes (may not terminate with irrational capacities) | No | No |
+| Suits | Small networks with small integer capacities | General sparse networks | Large or dense networks, unit-capacity graphs |
+
+- *Network A (10 vertices, 20 edges) vs B (100 vertices, 500 edges):* B is far more expensive: Edmonds–Karp bound $VE^2$ is $10\cdot400 = 4{,}000$ for A vs $100\cdot250{,}000 = 25{,}000{,}000$ for B. For a large network recommend **Dinic** (or Edmonds–Karp if simplicity matters), never basic FF with large capacities.
+
 ## 10. Other graph algorithms to recognize
 | Algorithm | Problem | Technique | Time |
 |---|---|---|---|

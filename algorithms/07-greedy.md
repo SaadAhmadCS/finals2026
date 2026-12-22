@@ -184,6 +184,19 @@ Graph: A–B 4, A–F 2, F–B 5, B–C 6, C–F 1, F–E 4, C–D 3, D–E 2. I
 
 **MST = {C–F, A–F, D–E, C–D, A–B}, total weight 1 + 2 + 2 + 3 + 4 = 12.**
 
+**The teacher's own Kruskal trace (lecture PDF, 17 Dec).** 8 vertices {1..8}, 9 undirected edges sorted: (1,2) 1, (3,4) 2, (5,6) 3, (7,8) 4, (2,4) 5, (2,5) 6, (1,3) 7, (6,8) 8, (5,7) 9. Start with 8 singleton sets.
+
+| Step | Edge (w) | Roots | Decision | Sets after |
+|---|---|---|---|---|
+| 1–4 | (1,2) 1, (3,4) 2, (5,6) 3, (7,8) 4 | different | accept all four | {1,2} {3,4} {5,6} {7,8} |
+| 5 | (2,4) 5 | 1 ≠ 3 | accept | {1,2,3,4} {5,6} {7,8} |
+| 6 | (2,5) 6 | 1 ≠ 5 | accept | {1,2,3,4,5,6} {7,8} |
+| 7 | (1,3) 7 | 1 = 1 | **reject** (cycle 1–2–4–3–1) | |
+| 8 | (6,8) 8 | 1 ≠ 7 | accept | {1,…,8}, 7 edges = V − 1 |
+| 9 | (5,7) 9 | 1 = 1 | **reject** (cycle 5–6–8–7–5) | |
+
+**MST = (1,2) (3,4) (5,6) (7,8) (2,4) (2,5) (6,8), weight 29**, 7 accepted and 2 rejected edges. Her complexity slide: sorting $O(E\log E)$, Make-Set $O(V)$, all Find/Union $O(E\,\alpha(V))$ with union by rank and path compression, so total **$O(E\log V)$** (because $\log E \le 2\log V$); space $O(V + E)$. The trace used 18 Finds (2 per edge) and 7 Unions.
+
 **Prim (for comparison):** grow one tree from a start vertex, always adding the cheapest edge leaving the tree; O(E log V) with a heap. From A: A–F 2, F–C 1, C–D 3, D–E 2, A–B 4 ⇒ same weight 12.
 
 ### Greedy scheduling (this term's "Greedy Scheduling & Union-Find" lecture)
