@@ -1,5 +1,7 @@
 # Design and Analysis of Algorithms (CSC301) — Final Exam Prep
 
+> **New to the subject? Start with the [Exam-First Guide](EXAM-GUIDE.md).** It ranks topics by the marks they carried in past finals, explains each one from zero with a full worked exam answer, and ends with a study plan, a last-night page and practice questions with answers.
+
 Course: CSC301 Design and Analysis of Algorithms, COMSATS Wah, Fall 2026 (BCS-5D, Dr. Sulma Rashid).
 Textbook: Levitin, *Introduction to the Design and Analysis of Algorithms*. Reference: CLRS.
 
