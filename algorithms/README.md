@@ -32,6 +32,8 @@ The past papers above were set by other instructors. This term's post-mid lectur
 - **Complexity classes & computability** (Lecture 29) → [10](10-np-completeness.md)
 - **LCS & knapsack** (Home Task 6) → [08](08-dynamic-programming.md)
 
+Her own quizzes 1 to 4 are solved in [quizzes-this-term-solved.md](quizzes-this-term-solved.md); do them first, since they show her question style.
+
 So if this section's paper is set by her, expect some of Q4–Q7 to be max flow, Floyd/Warshall, edit distance or Kruskal instead of heap sort or Huffman. All of them are covered with worked examples here.
 
 ## Files
@@ -49,6 +51,7 @@ So if this section's paper is set by her, expect some of Q4–Q7 to be max flow,
 11. [past-papers-solved.md](past-papers-solved.md) — Spring 2026, Fall 2025 and Fall 2024 finals + Fall 2025 mid, fully solved
 12. [practice-problems.md](practice-problems.md) — fresh problems of every type with full solutions
 13. [cheat-sheet.md](cheat-sheet.md) — one page of formulas and complexities
+14. [quizzes-this-term-solved.md](quizzes-this-term-solved.md) — **this term's quizzes 1 to 4 (your teacher's own papers)**, fully solved: Big-O, master theorem, knapsack, LCS, BFS/DFS, Huffman, activity selection, union-find, max flow and min cut
 
 ## Study plan (most marks per hour first)
 
@@ -67,4 +70,5 @@ Q2–Q7 are **mechanical**: if you can do the procedure, you get full marks. Tha
 - Course syllabus CSC301 v4.0 (week-wise plan) and Dr. Kashif Ayyub's lecture slides 1–23 (previous offering), quizzes 1–2, assignment 1 (Spring 2026) — classmate's Google Drive.
 - Past papers: Final Fall 2024 (13 Jan 2025), Final Fall 2025 (26 Dec 2025), Final Spring 2026 (15 Jun 2026), Mid Fall 2025 (first page) — classmate's Google Drive.
 - This semester's portal Learning Resources list (course outline, CDF, Lectures 1, 2, 5, 6, textbook). I couldn't open those PDFs from here, so check the outline yourself for any topic that differs from the syllabus above.
+- This term's quizzes 1 to 4 (BCS-5D, Fall 2026), read in full from the section's WhatsApp group on 22 Dec.
 - All numeric traces in these notes were checked with a script.
