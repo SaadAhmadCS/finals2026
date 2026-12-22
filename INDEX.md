@@ -25,7 +25,7 @@ Known exam and evaluation dates, in order:
 
 | Course | Code | Teacher | Scheme | Your attendance | Notes |
 |---|---|---|---|---|---|
-| [Advanced Database Systems](courses/advanced-database.md) ([**exam guide, start here**](advanced-database/EXAM-GUIDE.md)) | CSC316 | Samra Siddiqui | Theory + Lab | 80% / 92% | Lab final 22 Dec; being prepared in its own thread |
+| [Advanced Database Systems](courses/advanced-database.md) ([**exam guide, start here**](advanced-database/EXAM-GUIDE.md)) | CSC316 | Samra Siddiqui | Theory + Lab | 80% / 92% | Lab final 22 Dec; guide covers theory + lab |
 | [Design and Analysis of Algorithms](courses/daa.md) ([**exam guide, start here**](algorithms/EXAM-GUIDE.md)) | CSC301 | Dr. Sulma Rashid | Theory (BCS 5D) | 55% | Retake; weakest course |
 | [Introduction to Computer Architecture](courses/computer-architecture.md) | EEE341 | Fasih-ur-Rehman (lab: Kamran Hashmi) | Theory + Lab | 92% | Lab final 22 Dec |
 | [Introduction to Cyber Security](courses/cyber-security.md) ([**exam guide, start here**](cyber-security/EXAM-GUIDE.md)) | CYC205 | Dr. Sulma Rashid | Theory + Lab | 83% / 75% | Research paper due 31 Dec |
