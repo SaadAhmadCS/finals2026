@@ -3,7 +3,7 @@
 ## What the lab exam looks like
 The Fall 2026 lab mid (25 marks, 1 hour) gave one dataset and two questions: **Q1 full preprocessing + Decision Tree + metrics + tree plot; Q2 same split + scaling + KNN + compare.** Expect the final to follow the same shape with a post-mid algorithm: Naive Bayes, linear/logistic regression, ANN (Keras), or clustering. "Understanding is part of exam" means a viva on every line. Submission is a PDF/Word with code + output screenshots, named like `MLF_LAB_..._BCS_052.pdf`.
 
-Labs this term: 1–2 Python/NumPy/pandas · 3 EDA, matplotlib, text preprocessing · 4 Decision Tree (Social_Network_Ads, titanic, car evaluation) · 5 KNN (Iris, Social_Network_Ads, mobile price) · 6 Naive Bayes (Gaussian Iris, Multinomial SMS spam, IMDB, YouTube spam) · 7 Linear regression (salary, 50_Startups, Canada income, hiring, height-weight, insurance) · 11 Logistic regression (insurance age, digits, Titanic, Iris) · 12 ANN with Keras (heart, diabetes, Iris) · 13 and Lab Assignment 4 (YouTube spam) were shared on WhatsApp and are not covered here.
+Labs this term: 1–2 Python/NumPy/pandas · 3 EDA, matplotlib, text preprocessing · 4 Decision Tree (Social_Network_Ads, titanic, car evaluation) · 5 KNN (Iris, Social_Network_Ads, mobile price) · 6 Naive Bayes (Gaussian Iris, Multinomial SMS spam, IMDB, YouTube spam) · 7 Linear regression (salary, 50_Startups, Canada income, hiring, height-weight, insurance) · 11 Logistic regression (insurance age, digits, Titanic, Iris) · 12 ANN with Keras (heart, diabetes, Iris) · 13 SVM (Iris activity; graded tasks: YouTube spam, house price SVR, Social Network) · Lab Assignment 4 (YouTube spam with Naive Bayes, Logistic Regression and SVM, due 17 Dec, 20 marks). Both are read in full and solved below.
 
 ## Run the scripts in this folder
 `pip install pandas scikit-learn matplotlib seaborn tensorflow mlxtend`. Every script runs with no arguments on built-in or demo data and accepts the real CSV (see each file's top comment). Plots are saved in `outputs/`.
@@ -18,6 +18,8 @@ Labs this term: 1–2 Python/NumPy/pandas · 3 EDA, matplotlib, text preprocessi
 | `clustering.py` | K-means by hand + sklearn, elbow, silhouette, dendrograms, DBSCAN | reproduces the past-paper answers |
 | `association_rules.py` | Apriori, FP-growth (mlxtend), ECLAT | reproduces the past-paper answers |
 | `text_preprocessing.py` | lab 3 text cleaning | |
+| `svm_lab13.py` | Lab 13: `iris` (her solved activity), `social` (Task 3, with kernel comparison and grid search), `house` (Task 2, SVR) | Iris 96.7%; demo Social 96%; demo house R² 0.92 |
+| `youtube_spam_three_models.py` | Lab Assignment 4 and Lab 13 Task 1: cleaning, TF-IDF, 80:20, NB vs LR vs SVM, metrics, confusion matrices, comparison chart | runs end to end on demo data; real file not tested |
 
 ## The 12-step template (memorise this order)
 ```python
@@ -114,3 +116,27 @@ plt.plot(history.history["accuracy"]); plt.plot(history.history["val_accuracy"])
 18. *What is `predict_proba`?* Class probabilities; `predict` applies the 0.5 threshold.
 19. *coef_ shape for digits?* (10, 64): one weight per pixel for each of the 10 classes.
 20. *Parameters in Dense(16) after 13 inputs?* 13×16 + 16 = 224.
+
+
+## Lab 13: Support Vector Machine (her manual, read in full)
+
+What her manual expects you to explain in the viva, in her words:
+- **SVM** is supervised, mainly for classification (also regression). It finds the decision boundary with the **largest margin** between classes.
+- **Hyperplane:** a point with one feature, a line with two, a plane with three, a hyperplane beyond that. The hyperplane is the boundary itself; "decision boundary" describes its job of deciding the class.
+- **Margin:** distance from the boundary to the nearest training points; larger margins usually generalise better.
+- **Support vectors:** the training points closest to the boundary (or inside the margin or on the wrong side). Moving them moves the boundary; moving far-away points does not.
+- **Types:** SVC (categories, e.g. spam), SVR (numbers, e.g. house price), One-Class SVM (anomaly detection). Binary is natural; multiclass (Iris, digits) is handled with several boundaries.
+- **Kernels:** linear (start here; good for high-dimensional sparse text), polynomial (depends on degree), RBF (flexible non-linear, controlled by gamma), sigmoid (validate before trusting). The **kernel trick** works with similarities that correspond to a higher-dimensional space without building those features. "There is no single best kernel": choose by validation.
+- **Why scale:** margins and kernels depend on distances, so salary (30,000–300,000) would swamp age (18–60). Fit the scaler on the training set only, then transform train and test (and any new sample) with it.
+- **Regularization (C):** trades margin width against training errors. **Grid search:** try combinations of C, kernel and gamma with cross-validation and keep the best.
+- Her 10-step workflow: define problem → inspect data → prepare (clean, encode) → split → scale → choose SVC/SVR/One-Class → train → tune with CV → evaluate on test → predict new data.
+
+Her solved activity (Iris): 80:20 stratified split, `StandardScaler`, default `SVC()`, accuracy + classification report + confusion matrix, then predict the flower [5.1, 3.5, 1.4, 0.2] (answer: setosa). `svm_lab13.py iris` reproduces it.
+
+Graded tasks: **Task 1** YouTube spam vs ham with SVM (text → TF-IDF → `LinearSVC`, see `youtube_spam_three_models.py`); **Task 2** house price SVR from property type, location, area, bedrooms, bathrooms, age, parking and furnishing (one-hot the text columns, scale X **and** y for SVR, report MAE/RMSE/R²); **Task 3** Social Network purchase prediction from age, gender and estimated salary (encode Gender, scale, compare kernels).
+
+## Lab Assignment 4: YouTube spam with three models (her PDF, read in full)
+
+Her 13 steps: load and examine; handle missing values and clean the comment text; TF-IDF; 80:20 split; Naive Bayes; Logistic Regression; SVM; accuracy, precision, recall and F1 for all three; charts plus a confusion matrix for each model; a comparison table and chart naming the best model; submit code with output screenshots as a PDF.
+
+`youtube_spam_three_models.py --csv Youtube-Spam-Dataset.csv` does all of it in that order (text column `CONTENT`, label `CLASS`; change with `--text`/`--label`). Viva points: MultinomialNB suits word counts/TF-IDF and is fastest; Logistic Regression gives probabilities; linear SVM usually wins on sparse text; compare on **F1** as well as accuracy because spam and ham counts may differ; `stratify=y` keeps the spam ratio equal in train and test; fit TF-IDF on the data before splitting is acceptable for a lab, but fitting it on the training part only is the stricter answer.

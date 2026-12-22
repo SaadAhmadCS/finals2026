@@ -1,7 +1,7 @@
 # Machine Learning Fundamentals (AIC354) — Final Exam & Lab Prep
 
 Teacher: Dr. Sheraz Anjum (theory) · Ms. Sania Umer (lab) · Fall 2026, BCS 6A.
-Built from: lecture slides 1–18 (this term), the lecture-wise plan (LWP), the senior's slides (Apriori, FP-growth/ECLAT, MDP), the Terminal Fall 2024 and Mid Spring 2024 papers (same teacher), lab manuals 3–12 and the Fall 2026 lab mid paper.
+Built from: lecture slides 1–18 (this term), the lecture-wise plan (LWP), the senior's slides (Apriori, FP-growth/ECLAT, MDP), the Terminal Fall 2024 and Mid Spring 2024 papers (same teacher), lab manuals 3–13, Lab Assignment 4 and the Fall 2026 lab mid paper.
 
 ## What the final paper looks like (Terminal Fall 2024, same teacher)
 
@@ -51,7 +51,7 @@ This term also taught KNN, Naive Bayes, logistic regression, ANN/backprop, SVM a
 **Lab**
 
 - [lab/lab-final-prep.md](lab/lab-final-prep.md) — what the lab exam asks, the 12-step template, every algorithm's code, viva questions
-- [lab/](lab/) — tested scripts: `mid_pattern_dt_knn.py`, `naive_bayes.py`, `regression.py`, `logistic_regression.py`, `ann_keras.py`, `clustering.py`, `association_rules.py`, `text_preprocessing.py`
+- [lab/](lab/) — tested scripts: `mid_pattern_dt_knn.py`, `naive_bayes.py`, `regression.py`, `logistic_regression.py`, `ann_keras.py`, `clustering.py`, `association_rules.py`, `text_preprocessing.py`, `svm_lab13.py` (Lab 13 SVM: Iris, Social Network, house price SVR), `youtube_spam_three_models.py` (Lab Assignment 4: NB vs Logistic Regression vs SVM)
 
 ## 3-day plan
 
