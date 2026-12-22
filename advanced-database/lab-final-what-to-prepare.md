@@ -1,9 +1,10 @@
 # ADB Lab Final — What to Prepare (short version)
 
 **Lab final: Tuesday 22 December 2026.**
-Topics: the labs after the mids (**Lab 9/13, Lab 10, Lab 11**) plus **one lab from before the mids: Stored Procedures (Lab 7)**. Source: the CR's message in the BCS 6 A › Advance Database WhatsApp group, 21 Dec.
+Topics: the labs after the mids (**Lab 9, Lab 10, Lab 11, Lab 13**) plus **one lab from before the mids: Lab 7, Stored Procedures, Exception Handling and Triggers**.
+Source: the BCS 6 A › Advance Database WhatsApp group. On 21 Dec the class admin forwarded "Before Mids 1 lab of Procedures is included" (5:33 PM) and then these five manuals (9:29 PM): ADB_Lab_7, Lab ADB 9, ADB Lab 10, ADB Lab 11, Lab 13_Manual. There is no separate syllabus PDF — these five labs are the syllabus.
 
-Learn the 5 topics below. For each one, be able to write the 2–3 things listed. Each has one example to copy-practise, and a link to the full worked answers in [lab-final-prep.md](lab-final-prep.md).
+Learn the 6 topics below. For each one, be able to write the 2–3 things listed. Each has one example to copy-practise, and a link to the full worked answers in [lab-final-prep.md](lab-final-prep.md).
 
 ---
 
@@ -28,7 +29,26 @@ END;
 BEGIN increase_salary(1, 10); END;
 /
 ```
-Full practice: [section 9.2](lab-final-prep.md#92-stored-procedures--exceptions-lab-7) (4 solved tasks). Triggers from the same lab: [section 9.3](lab-final-prep.md#93-triggers-lab-7).
+Full practice: [section 9.2](lab-final-prep.md#92-stored-procedures--exceptions-lab-7) (all 4 Task Set 1 procedures solved).
+
+## 1b. Triggers (Oracle APEX) — same Lab 7
+Lab 7's manual also has triggers, so they're in scope. Be able to write:
+- a `BEFORE INSERT OR UPDATE ... FOR EACH ROW` trigger that blocks bad data using `:NEW`,
+- an audit trigger that copies `:OLD` / `:NEW` values into an audit table,
+- `ALTER TRIGGER name DISABLE;` / `ENABLE;` and `DROP TRIGGER name;`.
+
+```sql
+CREATE OR REPLACE TRIGGER trg_salary_nonnegative
+BEFORE INSERT OR UPDATE OF salary ON employee
+FOR EACH ROW
+BEGIN
+  IF :NEW.salary < 0 THEN
+    RAISE_APPLICATION_ERROR(-20011, 'Salary cannot be negative.');
+  END IF;
+END;
+/
+```
+Full practice: [section 9.3](lab-final-prep.md#93-triggers-lab-7) (all 5 trigger tasks solved: negative salary, salary audit, lock course number, patient delete audit, credit hours 1–6).
 
 ## 2. SQL tables → MongoDB documents (Hackolade) — Labs 9 and 13
 Be able to:
@@ -89,7 +109,7 @@ Full practice: [section 7a, Lab 11 tasks 2, 3, 5, 8](lab-final-prep.md#lab-11--q
 ---
 
 ## Order to study in the time left
-1. **Procedures (45 min):** write `increase_salary`, `add_doctor` and `show_patient` from memory, then check them against section 9.2.
+1. **Procedures + triggers (1 hour):** write `increase_salary`, `add_doctor` and `show_patient` from memory, then the salary-audit and credit-hours triggers; check against sections 9.2 and 9.3.
 2. **Index order + explain (45 min):** do Lab 11 tasks 1, 4, 6 and 7 on paper, then check.
 3. **Bucket and subset (30 min):** do Lab 11 tasks 2 and 3.
 4. **SQL → document + $jsonSchema (45 min):** do the e-commerce Orders document and its validator, then the Lab 13 university task.
