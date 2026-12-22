@@ -1,6 +1,6 @@
 # Advanced Database Systems (CSC316)
 
-Full prep: [lab final prep](../advanced-database/lab-final-prep.md) and [theory final prep](../advanced-database/theory-final-prep.md). This page only lists dates and sources.
+Start here: [exam guide, theory + lab, from zero](../advanced-database/EXAM-GUIDE.md). Full prep: [lab final prep](../advanced-database/lab-final-prep.md) and [theory final prep](../advanced-database/theory-final-prep.md). This page only lists dates and sources.
 
 - **Teacher:** Samra Siddiqui. Theory + lab, 3 credits. Attendance 80% (theory) / 92% (lab).
 - **Lab final:** Tuesday 22 Dec 2026 (CR in the Discussion & Study Group, 20 Dec). The teacher had said she would tell the class what is included; that wasn't readable in what synced.
