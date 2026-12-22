@@ -1,5 +1,7 @@
 # Machine Learning Fundamentals (AIC354) — Final Exam & Lab Prep
 
+> **Start here: [EXAM-GUIDE.md](EXAM-GUIDE.md)**, the exam-first guide for beginners: topics ranked by past-paper marks, step-by-step methods, answers written the way the answer sheet should look, Easy/Medium/Hard practice with the traps explained, the lab final (tested code, outputs, viva answers), a study plan and a last-night page.
+
 Teacher: Dr. Sheraz Anjum (theory) · Ms. Sania Umer (lab) · Fall 2026, BCS 6A.
 Built from: lecture slides 1–18 (this term), the lecture-wise plan (LWP), the senior's slides (Apriori, FP-growth/ECLAT, MDP), the Terminal Fall 2024 and Mid Spring 2024 papers (same teacher), lab manuals 3–13, Lab Assignment 4 and the Fall 2026 lab mid paper.
 
@@ -20,7 +22,7 @@ Built from: lecture slides 1–18 (this term), the lecture-wise plan (LWP), the 
 | 3b | 15 | Agglomerative clustering + dendrogram (**complete linkage for even**, single for odd) | [10-clustering](10-clustering.md) |
 | 3c | 5 | DBSCAN core points / outliers from a proximity matrix | [10-clustering](10-clustering.md) |
 
-Your registration number SP24-BCS-052 is **even**: in that paper even numbers did F1-score, Manhattan distance and complete linkage. Practise both variants anyway, the split may change.
+For **even** registration numbers, in that paper even numbers did F1-score, Manhattan distance and complete linkage. Practise both variants anyway, the split may change.
 
 This term also taught KNN, Naive Bayes, logistic regression, ANN/backprop, SVM and reinforcement learning (Quiz 4), which the 2024 paper didn't ask. Expect some of them. The full solution of both past papers is in [past-papers-solved.md](past-papers-solved.md).
 

@@ -1,7 +1,7 @@
 # ML Lab Final Prep (Ms. Sania Umer)
 
 ## What the lab exam looks like
-The Fall 2026 lab mid (25 marks, 1 hour) gave one dataset and two questions: **Q1 full preprocessing + Decision Tree + metrics + tree plot; Q2 same split + scaling + KNN + compare.** Expect the final to follow the same shape with a post-mid algorithm: Naive Bayes, linear/logistic regression, ANN (Keras), or clustering. "Understanding is part of exam" means a viva on every line. Submission is a PDF/Word with code + output screenshots, named like `MLF_LAB_..._BCS_052.pdf`.
+The Fall 2026 lab mid (25 marks, 1 hour) gave one dataset and two questions: **Q1 full preprocessing + Decision Tree + metrics + tree plot; Q2 same split + scaling + KNN + compare.** Expect the final to follow the same shape with a post-mid algorithm: Naive Bayes, linear/logistic regression, ANN (Keras), or clustering. "Understanding is part of exam" means a viva on every line. Submission is a PDF/Word with code + output screenshots, named the way she asks (course, lab and your registration number).
 
 Labs this term: 1–2 Python/NumPy/pandas · 3 EDA, matplotlib, text preprocessing · 4 Decision Tree (Social_Network_Ads, titanic, car evaluation) · 5 KNN (Iris, Social_Network_Ads, mobile price) · 6 Naive Bayes (Gaussian Iris, Multinomial SMS spam, IMDB, YouTube spam) · 7 Linear regression (salary, 50_Startups, Canada income, hiring, height-weight, insurance) · 11 Logistic regression (insurance age, digits, Titanic, Iris) · 12 ANN with Keras (heart, diabetes, Iris) · 13 SVM (Iris activity; graded tasks: YouTube spam, house price SVR, Social Network) · Lab Assignment 4 (YouTube spam with Naive Bayes, Logistic Regression and SVM, due 17 Dec, 20 marks). Both are read in full and solved below.
 
