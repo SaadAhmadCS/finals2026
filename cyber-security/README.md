@@ -1,5 +1,7 @@
 # Introduction to Cyber Security (CYC205): final and lab prep
 
+> **Start here: [EXAM-GUIDE.md](EXAM-GUIDE.md)**, a from-zero guide built around the final: topics ranked by past marks, how each is asked, worked answers, a study plan and a last-night page.
+
 Teacher: Dr. Sulma Rashid. Theory + lab. Final = **50% of the theory grade, no makeup**. Attendance: theory and lab averaged against 80% (see `../courses/cyber-security.md`).
 
 ## Study order (about 2 days)

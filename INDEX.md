@@ -28,7 +28,7 @@ Known exam and evaluation dates, in order:
 | [Advanced Database Systems](courses/advanced-database.md) | CSC316 | Samra Siddiqui | Theory + Lab | 80% / 92% | Lab final 22 Dec; being prepared in its own thread |
 | [Design and Analysis of Algorithms](courses/daa.md) | CSC301 | Dr. Sulma Rashid | Theory (BCS 5D) | 55% | Retake; weakest course |
 | [Introduction to Computer Architecture](courses/computer-architecture.md) | EEE341 | Fasih-ur-Rehman (lab: Kamran Hashmi) | Theory + Lab | 92% | Lab final 22 Dec |
-| [Introduction to Cyber Security](courses/cyber-security.md) | CYC205 | Dr. Sulma Rashid | Theory + Lab | 83% / 75% | Research paper due 31 Dec |
+| [Introduction to Cyber Security](courses/cyber-security.md) ([**exam guide, start here**](cyber-security/EXAM-GUIDE.md)) | CYC205 | Dr. Sulma Rashid | Theory + Lab | 83% / 75% | Research paper due 31 Dec |
 | [Linear Algebra](courses/linear-algebra.md) | MTH231 | Dr. Muhammad Kamran | Theory | 90% | Problem sheets PP01–PP07; [final prep](linear-algebra/README.md) |
 | [Machine Learning Fundamentals](courses/machine-learning.md) | AIC354 | Dr. Sheraz Anjum (lab: Sania Umer) | Theory + Lab | 79% | Below 80% |
 | [Theory of Automata](courses/theory-of-automata.md) | CSC312 | Waheed Ahmed Khan | Theory | 90% | Past papers in Drive |
